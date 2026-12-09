@@ -1,6 +1,6 @@
 import { Cookie, HttpResponseInit } from '@azure/functions';
 import { getReasonPhrase, StatusCodes } from 'http-status-codes';
-import * as _ from 'lodash';
+import _ from 'lodash';
 import * as path from 'node:path';
 import type { OpenAPIObject } from 'openapi3-ts/oas30';
 import { AzFunctionsRuntimeError } from 'shared';

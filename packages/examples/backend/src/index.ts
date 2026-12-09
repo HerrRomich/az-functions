@@ -2,7 +2,6 @@ import './init';
 
 import { OtelConfiguration, startPlatform } from '@herrromich/az-functions';
 
-import { EventHubHandlers } from '@fleet-sight/interfaces/event-hub/index';
 import { ConsoleRestModule, HttpControllers, OrdersRestModule, RestApplications } from '@fleet-sight/interfaces/rest';
 import { AppConfigModule } from '@fleet-sight/shared/app-config';
 import { ApplicationCustomersModule } from '@fleet-sight/shared/domain/customers';
@@ -26,8 +25,8 @@ const otelConfiguration: OtelConfiguration | undefined =
       }
     : undefined;
 
-startPlatform({
-  triggerHandlerClasses: [...HttpControllers, ...EventHubHandlers],
+export const platformContainer = startPlatform({
+  triggerHandlerClasses: [...HttpControllers],
   restApplications: [...RestApplications],
   modules: [
     AppConfigModule,

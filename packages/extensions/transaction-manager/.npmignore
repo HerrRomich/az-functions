@@ -4,7 +4,7 @@ eslint.config.mjs
 jest.config.mjs
 jest.setup.mjs
 babel.config.mjs
-webpack.config.mjs
+rollup.config.mjs
 tsconfig.json
 tsconfig.test.json
 /src/

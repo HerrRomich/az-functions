@@ -1,5 +1,5 @@
 import { injectable } from 'inversify';
-import * as _ from 'lodash';
+import _ from 'lodash';
 import { HandlerArgsParseError, parseWithZod, ZodParserError } from 'shared';
 import { z, ZodArray, ZodOptional, ZodPipe, ZodType } from 'zod';
 import { ControllerOperationPathArgMetadata, ControllerOperationQueryArgMetadata, QueryItemType } from './decorators';

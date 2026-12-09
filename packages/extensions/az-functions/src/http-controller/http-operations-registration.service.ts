@@ -1,7 +1,8 @@
 import { inject, injectable } from 'inversify';
 import { LOGGER_FACTORY, LoggerFactory } from 'logger';
 import { TriggerHandlerClass, TriggerHandlerMetadataError } from 'shared';
-import { ControllerOperationMetadata, HttpControllerMetadata, HttpControllerMetadataReader } from './decorators';
+import { ControllerOperationMetadata, HttpControllerMetadata } from './decorators';
+import { HttpControllerMetadataReader } from './http-controller-metadata.reader';
 import { assertOpenApiConsistentPath, joinPosix, RestApplication } from './http-controller.model';
 import { OpenApiDefinitionError, OpenApiDefinitionService } from './open-api-definition.service';
 

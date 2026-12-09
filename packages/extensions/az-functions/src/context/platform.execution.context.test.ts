@@ -1,8 +1,11 @@
 import { InvocationContext } from '@azure/functions';
 import { mock, MockProxy } from 'jest-mock-extended';
 import * as winston from 'winston';
-import { createPlatformContextValueKey, PlatformContextError } from './platform-context.model';
-import { ORIGINAL_INVOCATION_CONTEXT_VALUE_KEY } from './platform-context.provider';
+import {
+  createPlatformContextValueKey,
+  ORIGINAL_INVOCATION_CONTEXT_VALUE_KEY,
+  PlatformContextError,
+} from './platform-context.model';
 import { PlatformExecutionContext } from './platform.execution.context';
 import { WrappedInvocationContext } from './wrapped-invocation-context';
 

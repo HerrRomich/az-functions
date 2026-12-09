@@ -20,11 +20,11 @@ resource "azurerm_postgresql_flexible_server" "pg" {
   administrator_login           = "pgadminuser"
   administrator_password        = var.postgresql_admin_password
   public_network_access_enabled = true
-  zone                          = "1"
 
   sku_name                     = "B_Standard_B1ms"
   storage_mb                   = 32768
   storage_tier                 = "P4"
+  zone                         = "2"
   backup_retention_days        = 7
   geo_redundant_backup_enabled = false
 

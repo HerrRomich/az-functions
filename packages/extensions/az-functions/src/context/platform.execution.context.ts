@@ -1,7 +1,11 @@
 import { InvocationContext } from '@azure/functions';
 import * as winston from 'winston';
-import { PlatformContext, PlatformContextError, PlatformContextValueKey } from './platform-context.model';
-import { ORIGINAL_INVOCATION_CONTEXT_VALUE_KEY } from './platform-context.provider';
+import {
+  ORIGINAL_INVOCATION_CONTEXT_VALUE_KEY,
+  PlatformContext,
+  PlatformContextError,
+  PlatformContextValueKey,
+} from './platform-context.model';
 import { WrappedInvocationContext } from './wrapped-invocation-context';
 
 export class PlatformExecutionContext implements PlatformContext {

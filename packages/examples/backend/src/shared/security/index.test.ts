@@ -1,6 +1,7 @@
-import { SYSTEM_USER_ACCOUNT } from '@herrromich/az-functions';
+import { AUTHENTICATION_SERVICE } from '@herrromich/az-functions';
 import { Container } from 'inversify';
-import { SecurityModule } from './index';
+import { BearerAuthenticationService } from './bearer-authentication.service';
+import { BEARER_HTTP_AUTHENTICATION, SecurityModule } from './index';
 
 describe('Security', () => {
   describe('SecurityModule', () => {
@@ -13,11 +14,11 @@ describe('Security', () => {
     it('should load SecurityModule without errors', () => {
       container.loadSync(SecurityModule);
 
-      const systemUserAccount = container.get(SYSTEM_USER_ACCOUNT);
+      const authenticationService = container.get(AUTHENTICATION_SERVICE, {
+        name: BEARER_HTTP_AUTHENTICATION,
+      });
 
-      expect(systemUserAccount).toBeDefined();
-      expect(systemUserAccount.isAdmin).toBe(true);
-      expect(systemUserAccount.permissions).toEqual([]);
+      expect(authenticationService).toBeInstanceOf(BearerAuthenticationService);
     });
   });
 });

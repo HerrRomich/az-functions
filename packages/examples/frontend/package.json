@@ -63,6 +63,7 @@
     "7zip-bin": "catalog:",
     "angular-eslint": "22.4.0",
     "chokidar-cli": "^2.1.0",
+    "dotenv": "catalog:",
     "eslint": "catalog:",
     "example-backend": "workspace:*",
     "istanbul-lib-instrument": "^6.0.3",

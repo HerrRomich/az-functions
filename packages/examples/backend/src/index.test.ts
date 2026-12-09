@@ -1,21 +1,16 @@
+import { AppConfigModule } from '@fleet-sight/shared/app-config/index';
+import { ApplicationCustomersModule } from '@fleet-sight/shared/domain/customers/index';
+import { ApplicationFleetModule } from '@fleet-sight/shared/domain/fleet/index';
+import { ApplicationOrdersModule } from '@fleet-sight/shared/domain/orders/index';
+import { LoggerModule } from '@fleet-sight/shared/logger/index';
+import { PersistenceModule } from '@fleet-sight/shared/persistence/index';
+import { SecurityModule } from '@fleet-sight/shared/security/index';
+import { StartupModule } from '@fleet-sight/shared/startup/index';
+import { UtilitiesModule } from '@fleet-sight/shared/utils/index';
 import { startPlatform } from '@herrromich/az-functions';
-import { appConfigModule } from 'shared/app.config';
-import { applicationCustomersModule } from 'shared/applications/customers';
-import { applicationFleetModule } from 'shared/applications/fleet';
-import { applicationOrdersModule } from 'shared/applications/orders';
-import { loggerModule } from 'shared/logger';
-import { persistenceModule } from 'shared/persistence/module';
-import { securityModule } from 'shared/security';
-import { startupModule } from 'shared/startup';
-import { utilitiesModule } from 'shared/utils';
+import { platformContainer } from './index';
 import { ConsoleRestModule, OrdersRestModule } from './interfaces/rest';
-import { platformContainer } from './platform-container';
 
-jest.mock('./platform-container', () => ({
-  platformContainer: {
-    load: jest.fn(),
-  },
-}));
 jest.mock('@herrromich/az-functions', () => {
   const originalModule = jest.requireActual('@herrromich/az-functions');
   return {
@@ -31,17 +26,17 @@ describe('start', () => {
 
   it('should load the platform container', () => {
     expect(platformContainer.load).toHaveBeenCalledWith(
-      appConfigModule,
-      persistenceModule,
-      startupModule,
-      securityModule,
-      utilitiesModule,
-      loggerModule,
+      AppConfigModule,
+      PersistenceModule,
+      StartupModule,
+      SecurityModule,
+      UtilitiesModule,
+      LoggerModule,
       ConsoleRestModule,
       OrdersRestModule,
-      applicationFleetModule,
-      applicationOrdersModule,
-      applicationCustomersModule,
+      ApplicationFleetModule,
+      ApplicationOrdersModule,
+      ApplicationCustomersModule,
     );
   });
 

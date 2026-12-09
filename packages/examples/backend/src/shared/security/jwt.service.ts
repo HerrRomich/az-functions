@@ -1,7 +1,6 @@
 import { AuthenticationError } from '@herrromich/az-functions';
 import { inject, injectable } from 'inversify';
-import * as jwt from 'jsonwebtoken';
-import { JwtHeader, SigningKeyCallback } from 'jsonwebtoken';
+import jwt from 'jsonwebtoken';
 import { JwksClient } from 'jwks-rsa';
 import { APP_CONFIG, AppConfig } from '../app-config';
 
@@ -22,7 +21,7 @@ export class JwtService {
     });
   }
 
-  getKey(header: JwtHeader, callback: SigningKeyCallback) {
+  getKey(header: jwt.JwtHeader, callback: jwt.SigningKeyCallback) {
     this.client.getSigningKey(header.kid, (err, key) => {
       if (err) return callback(err);
       const signingKey = key?.getPublicKey();

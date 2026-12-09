@@ -1,15 +1,16 @@
 {
   "name": "example-security",
   "version": "0.0.1",
-  "main": "dist/index.cjs",
-  "types": "dist/src/index.d.ts",
+  "main": "dist/index.mjs",
+  "type": "module",
+  "types": "dist/index.d.mts",
   "private": true,
   "scripts": {
     "dist:clean": "rimraf ./dist",
     "dist:assemble": "pnpm run dist:build",
-    "dist:build": "pnpm run dist:clean && webpack --mode=production",
+    "dist:build": "pnpm run dist:clean && rollup --config rollup.config.mjs",
     "build:recursive": "pnpm -r --sort --filter {.}... run dist:build",
-    "watch": "webpack --mode=development --watch",
+    "watch": "rollup --config rollup.config.mjs --watch",
     "watch:recursive": "pnpm -r --filter {.}... --parallel --stream run watch",
     "test": "jest --env=node --colors --coverage",
     "lint": "eslint src",
@@ -30,13 +31,10 @@
     "jest-extended": "catalog:",
     "jest-mock-extended": "catalog:",
     "rimraf": "catalog:",
-    "source-map-loader": "catalog:",
+    "rollup": "catalog:",
     "ts-jest": "catalog:",
     "type-fest": "catalog:",
-    "typescript": "catalog:",
-    "webpack": "catalog:",
-    "webpack-bundle-analyzer": "catalog:",
-    "webpack-node-externals": "catalog:"
+    "typescript": "catalog:"
   },
   "engines": {
     "node": ">=20"

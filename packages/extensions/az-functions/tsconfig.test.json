@@ -2,6 +2,7 @@
   "extends": "./tsconfig.json",
   "compilerOptions": {
     "outDir": "test",
+    "esModuleInterop": true,
     "types": ["node", "reflect-metadata", "jest", "jest-extended", "jest-mock-extended"]
   },
   "exclude": ["node_modules", "dist"]

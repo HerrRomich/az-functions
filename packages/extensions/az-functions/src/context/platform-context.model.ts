@@ -1,5 +1,5 @@
 import { InvocationContext } from '@azure/functions';
-import { AzFunctionsRuntimeError } from 'shared';
+import { AzFunctionsRuntimeError, serviceIdentifier } from 'shared';
 
 /**
  * Error class representing errors related to the platform context in Azure Functions.
@@ -57,3 +57,25 @@ export interface PlatformContext {
   deleteValue(key: PlatformContextValueKey): PlatformContext;
   clone(): PlatformContext;
 }
+
+/**
+ * A unique identifier for the PlatformContextProvider service.
+ * This identifier can be used for dependency injection and service resolution.
+ */
+export const PLATFORM_CONTEXT_PROVIDER = serviceIdentifier<PlatformContextProvider>(
+  'AzFunctions.Platform.ContextProvider',
+);
+
+/**
+ * Interface representing a provider for PlatformContext instances.
+ * The provider is responsible for creating and providing PlatformContext instances based on the given InvocationContext.
+ *
+ * - `providePlatformContext(invocationContext)`: Creates and returns a PlatformContext instance for the provided InvocationContext.
+ */
+export interface PlatformContextProvider {
+  providePlatformContext(invocationContext: InvocationContext): PlatformContext;
+}
+
+export const ORIGINAL_INVOCATION_CONTEXT_VALUE_KEY = createPlatformContextValueKey<InvocationContext>(
+  'AzFunctions.Platform.OriginalInvocationContext',
+);

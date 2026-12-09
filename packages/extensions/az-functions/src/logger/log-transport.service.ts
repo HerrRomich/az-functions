@@ -1,7 +1,7 @@
 import { InvocationContext } from '@azure/functions';
 import { ORIGINAL_INVOCATION_CONTEXT_VALUE_KEY, PLATFORM_CONTEXT_MANAGER, PlatformContextManager } from 'context';
 import { inject, injectable, optional } from 'inversify';
-import * as Transport from 'winston-transport';
+import Transport from 'winston-transport';
 import { LogLevelService } from './log-level.service';
 import {
   CONTEXT_LOGGER_METADATA,

@@ -1,13 +1,13 @@
 import { BindInWhenOnFluentSyntax, BindToFluentSyntax, ContainerModuleLoadOptions } from 'inversify';
 import { mock, MockProxy } from 'jest-mock-extended';
 import { TRIGGER_HANDLER_REGISTRATION_SERVICE } from 'shared';
+import { HttpControllerMetadataReader } from './http-controller-metadata.reader';
 import { HttpHandlerFactory } from './http-handler.factory';
 import { HttpOperationsRegistrationService } from './http-operations-registration.service';
 import { HttpRequestArgProviderFactory } from './http-request-arg-provider.factory';
 import { HttpResponseProcessorFactory } from './http-response-processor.factory';
 import {
   HTTP_CONTROLLER_TYPE,
-  HttpControllerMetadataReader,
   HttpControllerModule,
   HttpControllerRegistrationService,
   HttpHandlerSupportFactory,
@@ -17,10 +17,12 @@ import {
   SwaggerHandlingService,
 } from './index';
 import { OpenApiMetadataService } from './open-api-metadata.service';
-import { AuthenticatorProvider } from './security/authenticator.provider';
-import { OperationAuthenticationResolver } from './security/operation-authentication.resolver';
-import { FallbackPrincipalMergeService } from './security/principal-merge.service';
-import { StrictPrincipalMergeService } from './security/strict-principal-merge.servce';
+import {
+  AuthenticatorProvider,
+  FallbackPrincipalMergeService,
+  OperationAuthenticationResolver,
+  StrictPrincipalMergeService,
+} from './security';
 
 describe('http-controller', () => {
   let mockLoadOptions: MockProxy<ContainerModuleLoadOptions>;

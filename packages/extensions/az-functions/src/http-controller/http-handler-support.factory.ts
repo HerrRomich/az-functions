@@ -1,7 +1,7 @@
 import { HttpRequest, InvocationContext } from '@azure/functions';
 import { HttpResponseInit } from '@azure/functions/types/http';
 import { injectable } from 'inversify';
-import * as _ from 'lodash';
+import _ from 'lodash';
 import { AuthContext } from 'security';
 import { AzFunctionsSystemError } from 'shared';
 import { Promisable } from 'type-fest';

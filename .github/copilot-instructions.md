@@ -44,7 +44,7 @@ tested against each other in CI.
   MSAL (`@azure/msal-angular`/`browser`) for auth, OpenAPI Generator CLI for typed API clients.
 - **Testing**: Jest (`ts-jest`/Babel) with `jest-extended` and `jest-mock-extended`; coverage collected per
   package.
-- **Build tooling**: Webpack (backend/library bundling), Angular CLI (`ng build`), TypeScript project builds
+- **Build tooling**: Rollup (backend/library bundling), Angular CLI (`ng build`), TypeScript project builds
   (`tsc --build`) for lightweight packages.
 - **Linting/formatting**: ESLint (flat config, shared bases in `eslint.base.config.mjs`), Prettier, `gts`.
 - **Infrastructure as Code**: Terraform (`infra/`) for Azure resources (Functions, Static Web Apps, Event Hub,
@@ -83,6 +83,7 @@ Package- and area-specific rules live in scoped files under `.github/instruction
 | Area | Instruction file |
 |------|------------------|
 | `packages/extensions/az-functions` | `az-functions-extension.instructions.md` |
+| IoC container usage in `az-functions` and `example-backend` | `ioc-container.instructions.md` |
 | `packages/extensions/transaction-manager` | `transaction-manager.instructions.md` |
 | `packages/examples/backend` | `az-functions-app-*.instructions.md` |
 | `packages/examples/frontend` | `example-frontend.instructions.md` |
@@ -107,7 +108,5 @@ Package- and area-specific rules live in scoped files under `.github/instruction
 - Do not consult or cite `docs/way-of-working.md` (or its sub-pages) for guidance — it is an unfinished
   draft and excluded from consideration. This file is the current source of truth for conventions; infer
   anything not covered here from the actual code, configs, and package READMEs.
-
-
 
 

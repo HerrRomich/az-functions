@@ -15,8 +15,8 @@ export default {
   preset: 'ts-jest',
   coverageReporters: ['lcov', 'text', 'cobertura'],
   coveragePathIgnorePatterns: ['/src/shared/startup/migrations/'],
-  testPathIgnorePatterns: ['/dist/', '/src/shared/startup/migrations/'],
   ...moduleNameMapper,
+  transformIgnorePatterns: ['/node_modules/\\.pnpm/(?!kysely|jwks-rsa|jose@)'],
   transform: {
     '^.+\\.ts$': [
       'ts-jest',
@@ -24,7 +24,7 @@ export default {
         tsconfig: '<rootDir>/tsconfig.test.json',
       },
     ],
-    '^.+\\.mjs$': 'babel-jest',
+    '^.+\\.[cm]?js$': 'babel-jest',
   },
   setupFilesAfterEnv: ['jest-extended/all', '<rootDir>/jest.setup.mjs'],
 };

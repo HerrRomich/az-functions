@@ -5,9 +5,10 @@
 /coverage
 /node_modules
 .eslintrc.js
+babel.config.cjs
 eslint.config.mjs
 jest.config.mjs
 jest.setup.mjs
-webpack.config.mjs
+rollup.config.mjs
 tsconfig.json
 tsconfig.test.json

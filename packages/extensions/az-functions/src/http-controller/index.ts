@@ -1,6 +1,7 @@
 import { ContainerModule } from 'inversify';
 import { TRIGGER_HANDLER_REGISTRATION_SERVICE } from 'shared';
-import { HTTP_CONTROLLER_TYPE, HttpControllerMetadataReader } from './decorators';
+import { HTTP_CONTROLLER_TYPE } from './decorators';
+import { HttpControllerMetadataReader } from './http-controller-metadata.reader';
 import { HttpControllerRegistrationService } from './http-controller-registration.service';
 import { HttpHandlerSupportFactory } from './http-handler-support.factory';
 import { HttpHandlerFactory } from './http-handler.factory';
@@ -11,10 +12,12 @@ import { OpenApiDefinitionService } from './open-api-definition.service';
 import { OpenApiMetadataService } from './open-api-metadata.service';
 import { OpenApiPrintService } from './open-api-print.service';
 import { OpenApiRegistrationService } from './open-api-registration.service';
-import { AuthenticatorProvider } from './security/authenticator.provider';
-import { OperationAuthenticationResolver } from './security/operation-authentication.resolver';
-import { FallbackPrincipalMergeService } from './security/principal-merge.service';
-import { StrictPrincipalMergeService } from './security/strict-principal-merge.servce';
+import {
+  AuthenticatorProvider,
+  FallbackPrincipalMergeService,
+  OperationAuthenticationResolver,
+  StrictPrincipalMergeService,
+} from './security';
 import { SwaggerHandlingService } from './swagger-handling.service';
 
 export * from './decorators';

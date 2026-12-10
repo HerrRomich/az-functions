@@ -25,7 +25,7 @@ config — is covered by the single `repo` scope**:
 |------------------------|------------------------------------------|----------------------|
 | `az-functions`         | `packages/extensions/az-functions`        | ✅ `@herrromich/az-functions` |
 | `transaction-manager`  | `packages/extensions/transaction-manager` | ✅ `@herrromich/transaction-manager` |
-| `repo`                 | everything else: private workspace packages (`packages/examples/backend`, `packages/examples/frontend`, `packages/examples/security`, `packages/forks/source-map-support`, `packages/utilities/test-utilities`), `infra/`, root config, `.github/**`, `docs/**`, and files shared by every package (`eslint.base.config.mjs`, `tsconfig.base.json`, `pnpm-workspace.yaml`, `babel.base.config.mjs`, `rollup.base.config.mjs`, `jest.base.config.mjs`) | ❌ n/a — no independent release |
+| `repo`                 | everything else: private workspace packages (`packages/examples/backend`, `packages/examples/frontend`, `packages/examples/security`, `packages/forks/source-map-support`, `packages/utilities/test-utilities`), `infra/`, root config, `.github/**`, `docs/**`, and files shared by every package (`eslint.base.config.mjs`, `tsconfig.base.json`, `pnpm-workspace.yaml`, `rollup.base.config.mjs`, `vitest.base.config.mjs`) | ❌ n/a — no independent release |
 
 Do not reintroduce per-package scopes for the private packages (`example-backend`, `example-frontend`,
 `example-security`, `source-map-support`, `test-utilities`, `infra`, …) — they never have their own semver

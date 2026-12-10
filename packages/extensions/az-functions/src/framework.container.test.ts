@@ -1,26 +1,25 @@
 import { EventHubHandlersModule } from 'event-hub-handler';
 import { HttpControllerModule } from 'http-controller';
 import { BindToFluentSyntax, Container, ResolutionContext } from 'inversify';
-import { mocked } from 'jest-mock';
-import { mock, MockProxy } from 'jest-mock-extended';
 import { LOGGER_FACTORY, LoggerConfiguration } from 'logger';
 import { PlatformModule } from 'platform';
 import { PLATFORM_CONTAINER, SharedModule } from 'shared';
+import { mock, MockProxy } from 'vitest-mock-extended';
 import * as winston from 'winston';
 import { createContainers } from './framework.container';
 import { bindLoggerFactory } from './logger/bindings';
 import { providePlatformContainer } from './platform.container';
 
-jest.mock('inversify', () => {
-  const original = jest.requireActual('inversify');
+vi.mock('inversify', async () => {
+  const original = await vi.importActual<typeof import('inversify')>('inversify');
   return {
     ...original,
-    Container: jest.fn(),
+    Container: vi.fn(),
   };
 });
 
-jest.mock('./platform.container');
-jest.mock('./logger/bindings');
+vi.mock('./platform.container');
+vi.mock('./logger/bindings');
 
 describe('createContainers', () => {
   let mockFrameworkContainer: MockProxy<Container>;
@@ -33,8 +32,10 @@ describe('createContainers', () => {
     mockPlatformContainer = mock<Container>();
     mockFluentSyntax = mock<BindToFluentSyntax<unknown>>();
 
-    mocked(Container).mockReturnValue(mockFrameworkContainer);
-    mocked(providePlatformContainer).mockReturnValue(mockPlatformContainer);
+    vi.mocked(Container).mockImplementation(function () {
+      return mockFrameworkContainer;
+    });
+    vi.mocked(providePlatformContainer).mockReturnValue(mockPlatformContainer);
     mockFrameworkContainer.bind.mockReturnValue(mockFluentSyntax);
 
     mockResolutionContext = mock<ResolutionContext>();

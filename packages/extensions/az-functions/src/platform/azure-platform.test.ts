@@ -2,13 +2,14 @@ import { app, HttpRequest, InvocationContext } from '@azure/functions';
 import { AppStartContext } from '@azure/functions/types/hooks/appHooks';
 import { SwaggerHandlingService } from 'http-controller';
 import { Container } from 'inversify';
-import { mock, MockProxy } from 'jest-mock-extended';
 import { Logger } from 'logger';
+import type { MockedFunction } from 'vitest';
+import { mock, MockProxy } from 'vitest-mock-extended';
 import { AzurePlatform } from './azure-platform';
 import { RegisterTriggerHandlerFactory } from './register-trigger-handler.factory';
 import { STARTUP_SERVICE } from './startup.service';
 
-jest.mock('@azure/functions');
+vi.mock('@azure/functions');
 
 class TestClass1 {}
 class TestClass2 {}
@@ -17,12 +18,12 @@ describe('test AzureContainer', () => {
   let subject: AzurePlatform;
 
   let mockPlatformContainer: MockProxy<Container>;
-  let mockRegisterHandler: jest.MockedFn<RegisterTriggerHandlerFactory>;
+  let mockRegisterHandler: MockedFunction<RegisterTriggerHandlerFactory>;
   let mockSwaggerHandlingService: MockProxy<SwaggerHandlingService>;
 
   beforeEach(() => {
     mockPlatformContainer = mock<Container>();
-    mockRegisterHandler = jest.fn();
+    mockRegisterHandler = vi.fn();
     mockSwaggerHandlingService = mock<SwaggerHandlingService>();
 
     subject = new AzurePlatform(
@@ -42,9 +43,9 @@ describe('test AzureContainer', () => {
     });
 
     it('should register startup service if available', async () => {
-      const mockStartup = jest.fn();
+      const mockStartup = vi.fn();
       const mockStartupService = { startup: mockStartup };
-      const mockAppStart = jest.mocked(app.hook.appStart);
+      const mockAppStart = vi.mocked(app.hook.appStart);
       mockPlatformContainer.get
         .calledWith(STARTUP_SERVICE, expect.objectContaining({ optional: true }))
         .mockReturnValue(mockStartupService);
@@ -60,7 +61,7 @@ describe('test AzureContainer', () => {
   });
 
   it('should register swagger ui routes', async () => {
-    const mockAppGet = jest.mocked(app.get);
+    const mockAppGet = vi.mocked(app.get);
     subject.start([TestClass1, TestClass2]);
 
     expect(app.get).toHaveBeenCalledWith(

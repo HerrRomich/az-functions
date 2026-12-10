@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { mock, MockProxy } from 'jest-mock-extended';
+import { mock, MockProxy } from 'vitest-mock-extended';
 import { RouterSupportService } from '../../services';
 import { BreadcrumbComponent } from './breadcrumb.component';
 

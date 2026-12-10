@@ -1,7 +1,7 @@
 import { InvocationContext } from '@azure/functions';
-import { mock, MockProxy } from 'jest-mock-extended';
 import * as lodash from 'lodash';
 import { HandlerArgsParseError } from 'shared';
+import { mock, MockProxy } from 'vitest-mock-extended';
 import { z } from 'zod';
 import { EventHubTriggerDefinitionError } from './event-hub-handler.model';
 import { EventHubTriggerSupportFactory } from './event-hub-trigger-support.factory';

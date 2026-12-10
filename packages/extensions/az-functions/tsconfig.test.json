@@ -3,7 +3,8 @@
   "compilerOptions": {
     "outDir": "test",
     "esModuleInterop": true,
-    "types": ["node", "reflect-metadata", "jest", "jest-extended", "jest-mock-extended"]
+    "types": ["node", "reflect-metadata", "vitest/globals"]
   },
-  "exclude": ["node_modules", "dist"]
+  "include": ["src/**/*.ts", "../../../vitest-extended.d.ts"],
+  "exclude": ["node_modules", "dist", "test"]
 }

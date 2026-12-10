@@ -4,7 +4,7 @@ import { provideRouter } from '@angular/router';
 import { provideScopedTranslateService } from '@fleet/shared/scoped-translations/scoped-translate.providers';
 import { RouterSupportService } from '@fleet/shared/services';
 import { provideTranslateService } from '@ngx-translate/core';
-import { mock, MockProxy } from 'jest-mock-extended';
+import { mock, MockProxy } from 'vitest-mock-extended';
 import { AppComponent } from './app.component';
 
 describe('AppComponent', () => {

@@ -1,13 +1,13 @@
 import { HttpRequest } from '@azure/functions';
-import { DeepMockProxy, mock, mockDeep, MockProxy } from 'jest-mock-extended';
 import * as fs from 'node:fs/promises';
 import { OpenAPIObject } from 'openapi3-ts/oas30';
 import { PartialDeep } from 'type-fest';
+import { DeepMockProxy, mock, mockDeep, MockProxy } from 'vitest-mock-extended';
 import { OpenAPIObjectConfig, RestApplication } from './http-controller.model';
 import { OpenApiDefinitionError, OpenApiDefinitionService } from './open-api-definition.service';
 import { SwaggerHandlingService } from './swagger-handling.service';
 
-jest.mock('node:fs/promises');
+vi.mock('node:fs/promises');
 
 describe('SwaggerHandlingService', () => {
   const testRequestedUrl = 'http://test.server.com/context/spec/definition/test-definition';
@@ -130,7 +130,7 @@ describe('SwaggerHandlingService', () => {
       };
     }
 
-    const mockFsReadFile = jest.mocked(fs.readFile);
+    const mockFsReadFile = vi.mocked(fs.readFile);
     beforeEach(() => {
       mockRequest = mock<HttpRequest>({
         url: testRequestedUrl,

@@ -1,10 +1,10 @@
 import { InvocationContext } from '@azure/functions';
-import { mock, MockProxy } from 'jest-mock-extended';
+import { mock, MockProxy } from 'vitest-mock-extended';
 import * as winston from 'winston';
 import { PlatformExecutionContextProvider } from './platform-context.provider';
 import { PlatformExecutionContext } from './platform.execution.context';
 
-jest.mock('./platform.execution.context');
+vi.mock('./platform.execution.context');
 
 describe('PlatformContextProvider', () => {
   let mockLogger: MockProxy<winston.Logger>;

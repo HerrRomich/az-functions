@@ -1,5 +1,6 @@
 import { BindToFluentSyntax, ContainerModuleLoadOptions, ResolutionContext } from 'inversify';
-import { mock, MockProxy } from 'jest-mock-extended';
+import type { Mocked } from 'vitest';
+import { mock, MockProxy } from 'vitest-mock-extended';
 import * as winston from 'winston';
 import { bindLoggerFactory, bindOtelLoggerProvider, bindWinstonLogger } from './bindings';
 import {
@@ -15,7 +16,7 @@ import { LogLevelService } from './log-level.service';
 import { AzFunctionsTransport } from './log-transport.service';
 import { OtelLogger } from './otel.logger';
 
-jest.mock('./bindings');
+vi.mock('./bindings');
 
 describe('provideLoggerModule', () => {
   const config: LoggerConfiguration = {
@@ -70,9 +71,7 @@ describe('provideLoggerModule', () => {
 
     expect(mockLoadOptions.bind).toHaveBeenNthCalledWith(3, winston.Logger);
 
-    const mockBindSyntax = mockLoadOptions.bind.mock.results[2]!.value as jest.Mocked<
-      BindToFluentSyntax<winston.Logger>
-    >;
+    const mockBindSyntax = mockLoadOptions.bind.mock.results[2]!.value as Mocked<BindToFluentSyntax<winston.Logger>>;
     expect(mockBindSyntax.toDynamicValue).toHaveBeenCalledWith(expect.any(Function));
     const mockDynamicBinding = mockBindSyntax.toDynamicValue.mock.calls[0]![0];
     const mockContext = mock<ResolutionContext>();
@@ -85,9 +84,7 @@ describe('provideLoggerModule', () => {
 
     expect(mockLoadOptions.bind).toHaveBeenNthCalledWith(4, LOGGER_FACTORY);
 
-    const mockBindSyntax = mockLoadOptions.bind.mock.results[3]!.value as jest.Mocked<
-      BindToFluentSyntax<LoggerFactory>
-    >;
+    const mockBindSyntax = mockLoadOptions.bind.mock.results[3]!.value as Mocked<BindToFluentSyntax<LoggerFactory>>;
     expect(mockBindSyntax.toFactory).toHaveBeenCalled();
     const mockFactoryBinding = mockBindSyntax.toFactory.mock.calls[0]![0];
     const mockContext = mock<ResolutionContext>();
@@ -100,7 +97,7 @@ describe('provideLoggerModule', () => {
 
     expect(mockLoadOptions.bind).toHaveBeenNthCalledWith(5, DEFAULT_LOG_LEVEL);
 
-    const mockBindSyntax = mockLoadOptions.bind.mock.results[4]!.value as jest.Mocked<BindToFluentSyntax<string>>;
+    const mockBindSyntax = mockLoadOptions.bind.mock.results[4]!.value as Mocked<BindToFluentSyntax<string>>;
     expect(mockBindSyntax.toConstantValue).toHaveBeenCalledWith('info');
   });
 
@@ -110,7 +107,7 @@ describe('provideLoggerModule', () => {
 
     expect(mockLoadOptions.bind).toHaveBeenNthCalledWith(5, DEFAULT_LOG_LEVEL);
 
-    const mockBindSyntax = mockLoadOptions.bind.mock.results[4]!.value as jest.Mocked<BindToFluentSyntax<string>>;
+    const mockBindSyntax = mockLoadOptions.bind.mock.results[4]!.value as Mocked<BindToFluentSyntax<string>>;
     expect(mockBindSyntax.toConstantValue).toHaveBeenCalledWith('debug');
   });
 
@@ -119,7 +116,7 @@ describe('provideLoggerModule', () => {
 
     expect(mockLoadOptions.bind).toHaveBeenNthCalledWith(6, LOGGER_SANITIZER_OPTIONS);
 
-    const mockBindSyntax = mockLoadOptions.bind.mock.results[5]!.value as jest.Mocked<
+    const mockBindSyntax = mockLoadOptions.bind.mock.results[5]!.value as Mocked<
       BindToFluentSyntax<LoggerConfiguration['sanitizerOptions']>
     >;
     expect(mockBindSyntax.toConstantValue).toHaveBeenCalledWith({});
@@ -131,7 +128,7 @@ describe('provideLoggerModule', () => {
 
     expect(mockLoadOptions.bind).toHaveBeenNthCalledWith(6, LOGGER_SANITIZER_OPTIONS);
 
-    const mockBindSyntax = mockLoadOptions.bind.mock.results[5]!.value as jest.Mocked<
+    const mockBindSyntax = mockLoadOptions.bind.mock.results[5]!.value as Mocked<
       BindToFluentSyntax<LoggerConfiguration['sanitizerOptions']>
     >;
     expect(mockBindSyntax.toConstantValue).toHaveBeenCalledWith(config.sanitizerOptions);
@@ -142,7 +139,7 @@ describe('provideLoggerModule', () => {
 
     expect(mockLoadOptions.bind).toHaveBeenNthCalledWith(7, OtelLogger);
 
-    const mockBindSyntax = mockLoadOptions.bind.mock.results[6]!.value as jest.Mocked<BindToFluentSyntax<OtelLogger>>;
+    const mockBindSyntax = mockLoadOptions.bind.mock.results[6]!.value as Mocked<BindToFluentSyntax<OtelLogger>>;
     expect(mockBindSyntax.toSelf).toHaveBeenCalled();
   });
 
@@ -151,7 +148,7 @@ describe('provideLoggerModule', () => {
 
     expect(mockLoadOptions.bind).toHaveBeenNthCalledWith(8, LOGGER_PROVIDER);
 
-    const mockBindSyntax = mockLoadOptions.bind.mock.results[7]!.value as jest.Mocked<BindToFluentSyntax<any>>;
+    const mockBindSyntax = mockLoadOptions.bind.mock.results[7]!.value as Mocked<BindToFluentSyntax<any>>;
     expect(mockBindSyntax.toDynamicValue).toHaveBeenCalled();
 
     const mockDynamicBinding = mockBindSyntax.toDynamicValue.mock.calls[0]![0];

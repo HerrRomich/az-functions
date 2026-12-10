@@ -3,9 +3,9 @@ import { HttpResponseInit } from '@azure/functions';
 import { LOGGER_NAME_PREFIX, TrieSearchLogLevelProvider } from '@fleet-sight/shared/logger';
 import { PERSISTENCE_KYSELY_LOGGER_NAME } from '@fleet-sight/shared/persistence/module';
 import { BEARER_HTTP_AUTHENTICATION } from '@fleet-sight/shared/security/index';
+import type { DirectResponseObject } from '@herrromich/az-functions';
 import {
   Delete,
-  DirectResponseObject,
   Get,
   HttpController,
   HttpDirectResponseBuilder,

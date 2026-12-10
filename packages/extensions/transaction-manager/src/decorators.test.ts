@@ -1,11 +1,11 @@
-import { mock, MockProxy } from 'jest-mock-extended';
+import { mock, MockProxy } from 'vitest-mock-extended';
 import { Transactional, TRANSACTIONAL_METADATA_KEY } from './decorators';
 import { DEFAULT_DATA_SOURCE_NAME, TransactionManager, TransactionManagerError } from './transaction-manager.model';
 import { transactionManagers } from './transaction-manager.module';
 import { getTransactionalMethod } from './transactional-methods';
 import { callMandatory, callNested, callNever, callNotSupported, callRequired } from './wrapper-methods';
 
-const testNestedMethod = jest.fn();
+const testNestedMethod = vi.fn();
 
 @Transactional({
   name: 'test-transaction-manager',
@@ -77,9 +77,9 @@ class DefaultTestService {
   }
 }
 
-jest.mock('./transaction-manager.module');
-jest.mock('./transactional-methods');
-jest.mock('./wrapper-methods');
+vi.mock('./transaction-manager.module');
+vi.mock('./transactional-methods');
+vi.mock('./wrapper-methods');
 
 describe('decorators', () => {
   let mockDefaultTransactionManager: MockProxy<TransactionManager<any>>;
@@ -110,12 +110,12 @@ describe('decorators', () => {
     });
 
     it('should execute class-decorated method without errors', async () => {
-      jest.mocked(getTransactionalMethod).mockReturnValue(jest.fn());
+      vi.mocked(getTransactionalMethod).mockReturnValue(vi.fn());
 
       await subject.classDecoratedMethod('test_data');
 
       expect(getTransactionalMethod).toHaveBeenCalledWith(mockTestTransactionManager, expect.any(Function), subject);
-      const originalMethod = jest.mocked(getTransactionalMethod).mock.calls[0]![1];
+      const originalMethod = vi.mocked(getTransactionalMethod).mock.calls[0]![1];
       await originalMethod('test_data');
       expect(testNestedMethod).toHaveBeenCalledWith('class-decorated-method', 'test_data');
     });
@@ -132,7 +132,7 @@ describe('decorators', () => {
       expect(callNotSupported).toHaveBeenCalledWith(mockTestTransactionManager, expect.any(Function), subject, [
         'test_data',
       ]);
-      const originalMethod = jest.mocked(callNotSupported).mock.calls[0]![1];
+      const originalMethod = vi.mocked(callNotSupported).mock.calls[0]![1];
       await originalMethod('test_data');
       expect(testNestedMethod).toHaveBeenCalledWith('not-supported-method', 'test_data');
     });
@@ -142,7 +142,7 @@ describe('decorators', () => {
 
       expect(callNever).toHaveBeenCalledWith(mockTestTransactionManager, expect.any(Function), subject, ['test_data']);
 
-      const originalMethod = jest.mocked(callNever).mock.calls[0]![1];
+      const originalMethod = vi.mocked(callNever).mock.calls[0]![1];
       await originalMethod('test_data');
       expect(testNestedMethod).toHaveBeenCalledWith('never-method', 'test_data');
     });
@@ -151,7 +151,7 @@ describe('decorators', () => {
       await subject.nestedMethod('test_data');
 
       expect(callNested).toHaveBeenCalledWith(mockTestTransactionManager, expect.any(Function), subject, ['test_data']);
-      const originalMethod = jest.mocked(callNested).mock.calls[0]![1];
+      const originalMethod = vi.mocked(callNested).mock.calls[0]![1];
       await originalMethod('test_data');
       expect(testNestedMethod).toHaveBeenCalledWith('nested-method', 'test_data');
     });
@@ -162,7 +162,7 @@ describe('decorators', () => {
       expect(callMandatory).toHaveBeenCalledWith(mockTestTransactionManager, expect.any(Function), subject, [
         'test_data',
       ]);
-      const originalMethod = jest.mocked(callMandatory).mock.calls[0]![1];
+      const originalMethod = vi.mocked(callMandatory).mock.calls[0]![1];
       await originalMethod('test_data');
       expect(testNestedMethod).toHaveBeenCalledWith('mandatory-method', 'test_data');
     });
@@ -173,7 +173,7 @@ describe('decorators', () => {
       expect(callRequired).toHaveBeenCalledWith(mockTestTransactionManager, expect.any(Function), subject, [
         'test_data',
       ]);
-      const originalMethod = jest.mocked(callRequired).mock.calls[0]![1];
+      const originalMethod = vi.mocked(callRequired).mock.calls[0]![1];
       await originalMethod('test_data');
       expect(testNestedMethod).toHaveBeenCalledWith('required-method', 'test_data');
     });
@@ -194,14 +194,14 @@ describe('decorators', () => {
     });
 
     it('should execute class-decorated method without errors using default transaction manager', async () => {
-      jest.mocked(getTransactionalMethod).mockReturnValue(jest.fn());
+      vi.mocked(getTransactionalMethod).mockReturnValue(vi.fn());
 
       await subject.classDecoratedMethod('test_data');
 
       expect(callRequired).toHaveBeenCalledWith(mockDefaultTransactionManager, expect.any(Function), subject, [
         'test_data',
       ]);
-      const originalMethod = jest.mocked(callRequired).mock.calls[0]![1];
+      const originalMethod = vi.mocked(callRequired).mock.calls[0]![1];
       await originalMethod('test_data');
       expect(testNestedMethod).toHaveBeenCalledWith('class-decorated-method', 'test_data');
     });

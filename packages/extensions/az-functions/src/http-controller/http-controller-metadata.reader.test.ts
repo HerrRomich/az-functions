@@ -1,5 +1,5 @@
-import { mock, MockProxy } from 'jest-mock-extended';
 import { FUNCTION_HANDLER_METADATA, TriggerHandlerMetadataError, TriggerHandlerMetadataReader } from 'shared';
+import { mock, MockProxy } from 'vitest-mock-extended';
 import { HttpControllerMetadataReader } from './http-controller-metadata.reader';
 
 describe('HttpControllerMetadataReader', () => {
@@ -43,7 +43,7 @@ describe('HttpControllerMetadataReader', () => {
     const testOperation = 'testOperation';
 
     it('should return the operation metadata when metadata exists', () => {
-      jest.spyOn(Reflect, 'getOwnMetadata').mockReturnValue({ type: 'http-controller', path: '/test', method: 'get' });
+      vi.spyOn(Reflect, 'getOwnMetadata').mockReturnValue({ type: 'http-controller', path: '/test', method: 'get' });
 
       const result = subject.getOperationMetadata(TestController, testOperation);
 
@@ -56,9 +56,11 @@ describe('HttpControllerMetadataReader', () => {
     });
 
     it('should throw an error when type is not http-controller', () => {
-      jest
-        .spyOn(Reflect, 'getOwnMetadata')
-        .mockReturnValue({ type: 'not-http-controller', path: '/test', method: 'get' });
+      vi.spyOn(Reflect, 'getOwnMetadata').mockReturnValue({
+        type: 'not-http-controller',
+        path: '/test',
+        method: 'get',
+      });
 
       expect(() => subject.getOperationMetadata(TestController, testOperation)).toThrowWithMessage(
         TriggerHandlerMetadataError,
@@ -72,7 +74,7 @@ describe('HttpControllerMetadataReader', () => {
     });
 
     it('should throw an error when metadata does not exist', () => {
-      jest.spyOn(Reflect, 'getOwnMetadata').mockReturnValue(undefined);
+      vi.spyOn(Reflect, 'getOwnMetadata').mockReturnValue(undefined);
 
       expect(() => subject.getOperationMetadata(TestController, testOperation)).toThrowWithMessage(
         TriggerHandlerMetadataError,

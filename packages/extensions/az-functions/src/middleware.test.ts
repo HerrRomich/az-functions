@@ -1,15 +1,15 @@
 import { OpenApiPrintService, OpenApiRegistrationService } from 'http-controller';
 import { Container, ContainerModule } from 'inversify';
-import { spyOn } from 'jest-mock';
-import { mock, MockProxy } from 'jest-mock-extended';
 import { Logger, LOGGER_FACTORY } from 'logger';
 import { AzurePlatform, PlatformConfiguration } from 'platform';
 import { TriggerHandlerClass } from 'shared';
 import { getPartialFixture } from 'test-utilities';
+import type { MockInstance } from 'vitest';
+import { mock, MockProxy } from 'vitest-mock-extended';
 import { createContainers } from './framework.container';
 import { startPlatform } from './middleware';
 
-jest.mock('./framework.container');
+vi.mock('./framework.container');
 
 describe('middleware', () => {
   describe('startPlatform', () => {
@@ -25,14 +25,14 @@ describe('middleware', () => {
     let mockLogger: MockProxy<Logger>;
 
     let mockOpenApiRegistrationService: MockProxy<OpenApiRegistrationService>;
-    let spyProcessOn: jest.SpyInstance;
+    let spyProcessOn: MockInstance;
 
     beforeEach(() => {
       process.env = { ...OLD_ENV };
 
       mockFrameworkContainer = mock<Container>();
       mockPlatformContainer = mock<Container>();
-      jest.mocked(createContainers).mockReturnValue({
+      vi.mocked(createContainers).mockReturnValue({
         frameworkContainer: mockFrameworkContainer,
         platformContainer: mockPlatformContainer,
       });
@@ -44,7 +44,7 @@ describe('middleware', () => {
       mockFrameworkContainer.get
         .calledWith(OpenApiRegistrationService)
         .mockReturnValueOnce(mockOpenApiRegistrationService);
-      spyProcessOn = spyOn(process, 'on').mockImplementation(() => process);
+      spyProcessOn = vi.spyOn(process, 'on').mockImplementation(() => process);
     });
 
     afterEach(() => {

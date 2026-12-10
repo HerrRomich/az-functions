@@ -1,8 +1,8 @@
 import { Component, inject } from '@angular/core';
 import { FormBuilder, FormControl, FormControlDirective, FormControlName, ReactiveFormsModule } from '@angular/forms';
 import { MatFormFieldModule } from '@angular/material/form-field';
-import { mock } from 'jest-mock-extended';
 import { ReplaySubject } from 'rxjs';
+import { mock } from 'vitest-mock-extended';
 import { ErrorRootDirective } from './error-root.directive';
 
 @Component({

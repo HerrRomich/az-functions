@@ -1,6 +1,7 @@
 import './init';
 
-import { OtelConfiguration, startPlatform } from '@herrromich/az-functions';
+import type { OtelConfiguration } from '@herrromich/az-functions';
+import { startPlatform } from '@herrromich/az-functions';
 
 import { ConsoleRestModule, HttpControllers, OrdersRestModule, RestApplications } from '@fleet-sight/interfaces/rest';
 import { AppConfigModule } from '@fleet-sight/shared/app-config';

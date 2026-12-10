@@ -4,9 +4,9 @@
     "outDir": "./out-tsc/spec",
     "esModuleInterop": true,
     "allowSyntheticDefaultImports": true,
-    "types": ["node", "browser", "jest", "jest-extended", "jest-mock-extended"]
+    "types": ["vitest/globals"]
   },
-  "include": ["src/**/*.d.ts", "src/**/*.spec.ts"],
+  "include": ["src/**/*.d.ts", "src/**/*.spec.ts", "src/test-setup.ts", "../../../vitest-extended.d.ts"],
   "angularCompilerOptions": {
     "extendedDiagnostics": {
       "checks": {

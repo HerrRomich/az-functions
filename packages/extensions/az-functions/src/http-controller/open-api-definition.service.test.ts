@@ -1,8 +1,8 @@
 import { OpenAPIRegistry } from '@asteasolutions/zod-to-openapi';
-import { mock, MockProxy } from 'jest-mock-extended';
 import { Logger } from 'logger';
 import { getPartialFixture } from 'test-utilities';
 import { PartialDeep } from 'type-fest';
+import { mock, MockProxy } from 'vitest-mock-extended';
 import { z } from 'zod';
 import { OpenAPIObjectConfig, RestApplication } from './http-controller.model';
 import { HttpOperationRegistration } from './http-operations-registration.service';

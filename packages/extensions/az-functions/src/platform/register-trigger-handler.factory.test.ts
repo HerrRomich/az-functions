@@ -1,11 +1,11 @@
 import { Container } from 'inversify';
-import { mock, MockProxy } from 'jest-mock-extended';
 import { Logger, LOGGER_FACTORY } from 'logger';
 import {
   TRIGGER_HANDLER_REGISTRATION_SERVICE,
   TriggerHandlerMetadataReader,
   TriggerHandlerRegistrationService,
 } from 'shared';
+import { mock, MockProxy } from 'vitest-mock-extended';
 import {
   bindRegisterTriggerHandlerFactory,
   REGISTER_TRIGGER_HANDLER_FACTORY,

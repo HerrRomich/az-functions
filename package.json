@@ -20,7 +20,6 @@
     "node": ">=20"
   },
   "devDependencies": {
-    "@babel/core": "catalog:",
     "@eslint/eslintrc": "catalog:",
     "@eslint/js": "catalog:",
     "@rollup/plugin-commonjs": "catalog:",
@@ -28,10 +27,10 @@
     "@rollup/plugin-node-resolve": "catalog:",
     "@rollup/plugin-terser": "catalog:",
     "@rollup/plugin-typescript": "catalog:",
+    "@swc/core": "catalog:",
     "@types/node": "catalog:",
     "@typescript-eslint/eslint-plugin": "catalog:",
     "@typescript-eslint/parser": "catalog:",
-    "babel-jest": "catalog:",
     "eslint": "catalog:",
     "eslint-config-prettier": "catalog:",
     "eslint-plugin-json": "catalog:",
@@ -39,18 +38,19 @@
     "eslint-plugin-prettier": "catalog:",
     "eslint-plugin-sonarjs": "catalog:",
     "globals": "catalog:",
-    "jest": "catalog:",
     "jsonc-eslint-parser": "catalog:",
     "prettier": "catalog:",
     "prettier-plugin-organize-imports": "catalog:",
     "rollup": "catalog:",
     "rollup-plugin-dts": "catalog:",
-    "ts-jest": "catalog:",
     "ts-patch": "catalog:",
     "tsconfig-paths": "catalog:",
     "tslib": "catalog:",
     "typescript": "catalog:",
-    "typescript-eslint": "catalog:"
+    "typescript-eslint": "catalog:",
+    "unplugin-swc": "catalog:",
+    "vite-tsconfig-paths": "catalog:",
+    "vitest": "catalog:"
   },
   "packageManager": "pnpm@12.6.0"
 }

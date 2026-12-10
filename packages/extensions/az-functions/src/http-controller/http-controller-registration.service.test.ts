@@ -1,12 +1,12 @@
 import { app } from '@azure/functions';
 import { BindToFluentSyntax, Container } from 'inversify';
-import { mock, mockFn, MockProxy } from 'jest-mock-extended';
 import { getPartialFixture } from 'test-utilities';
+import { mock, mockFn, MockProxy } from 'vitest-mock-extended';
 import { HttpControllerRegistrationService } from './http-controller-registration.service';
 import { HttpHandlerFactory, RequestHandler } from './http-handler.factory';
 import { HttpOperationRegistration, HttpOperationsRegistrationService } from './http-operations-registration.service';
 
-jest.mock('@azure/functions');
+vi.mock('@azure/functions');
 
 describe('HttpControllerRegistrationService', () => {
   let mockPlatformContainer: MockProxy<Container>;

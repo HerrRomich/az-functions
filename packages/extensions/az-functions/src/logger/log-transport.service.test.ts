@@ -1,7 +1,8 @@
 import { PlatformContext, PlatformContextManager } from 'context';
-import { mock, mockFn, MockProxy } from 'jest-mock-extended';
 import { AzFunctionsError } from 'shared';
 import { getPartialFixture } from 'test-utilities';
+import type { Mock } from 'vitest';
+import { mock, mockFn, MockProxy } from 'vitest-mock-extended';
 import { LogLevelService } from './log-level.service';
 import { AzFunctionsTransport } from './log-transport.service';
 import { CONTEXT_LOGGER_METADATA, LogLevel } from './logger.model';
@@ -12,7 +13,7 @@ describe('AzFunctionsTransport', () => {
   const defaultLogLevel: LogLevel = 'info';
   const testTimestamp = '2024-06-01T12:00:00Z';
 
-  let mockNext: jest.Mock;
+  let mockNext: Mock;
 
   let mockPlatformContextManager: MockProxy<PlatformContextManager>;
   let mockLogLevelService: MockProxy<LogLevelService>;
@@ -20,7 +21,7 @@ describe('AzFunctionsTransport', () => {
   let subject: AzFunctionsTransport;
 
   beforeEach(async () => {
-    mockNext = jest.fn();
+    mockNext = vi.fn();
     mockPlatformContextManager = mock<PlatformContextManager>();
     mockLogLevelService = mock<LogLevelService>();
     mockLogger = mock<OtelLogger>();
@@ -28,7 +29,7 @@ describe('AzFunctionsTransport', () => {
   });
 
   afterEach(() => {
-    jest.resetAllMocks();
+    vi.resetAllMocks();
   });
 
   describe('testLogger with logger', () => {
@@ -493,11 +494,11 @@ describe('AzFunctionsTransport', () => {
   });
 
   describe('testLogger without platform logger', () => {
-    const mockConsoleLog = jest.fn();
-    const mockConsoleError = jest.fn();
-    const mockConsoleWarn = jest.fn();
-    const mockConsoleInfo = jest.fn();
-    const mockConsoleDebug = jest.fn();
+    const mockConsoleLog = vi.fn();
+    const mockConsoleError = vi.fn();
+    const mockConsoleWarn = vi.fn();
+    const mockConsoleInfo = vi.fn();
+    const mockConsoleDebug = vi.fn();
     beforeEach(() => {
       subject = new AzFunctionsTransport(
         mockPlatformContextManager,

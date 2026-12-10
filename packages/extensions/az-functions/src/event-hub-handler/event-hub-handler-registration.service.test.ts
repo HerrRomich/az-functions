@@ -1,7 +1,7 @@
 import { app } from '@azure/functions';
 import { BindToFluentSyntax, Container } from 'inversify';
-import { CalledWithMock, mock, mockFn, MockProxy } from 'jest-mock-extended';
 import { getPartialFixture } from 'test-utilities';
+import { mock, mockFn, MockProxy } from 'vitest-mock-extended';
 import { EventHubHandlerRegistrationService } from './event-hub-handler-registration.service';
 import { EventHubHandlerFactory, EventHubTriggerHandler } from './event-hub-handler.factory';
 import {
@@ -9,10 +9,10 @@ import {
   EventHubTriggersRegistrationService,
 } from './event-hub-triggers-registration.service';
 
-jest.mock('@azure/functions');
+vi.mock('@azure/functions');
 
 describe('EventHubHandlerRegistrationService', () => {
-  const mockedAppEventHub = jest.mocked(app.eventHub);
+  const mockedAppEventHub = vi.mocked(app.eventHub);
 
   let mockPlatformContainer: MockProxy<Container>;
   let mockFluentSyntax: MockProxy<BindToFluentSyntax<any>>;
@@ -55,7 +55,7 @@ describe('EventHubHandlerRegistrationService', () => {
       triggerMethod: 'handleEventHubTrigger',
     });
 
-    let mockHandler: CalledWithMock<EventHubTriggerHandler>;
+    let mockHandler: ReturnType<typeof mockFn<EventHubTriggerHandler>>;
     let handlerInstance: TestEventHubHandler;
 
     beforeEach(() => {

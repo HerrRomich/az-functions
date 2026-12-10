@@ -1,6 +1,6 @@
 import { ChangeDetectorRef } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
-import { mock, MockProxy } from 'jest-mock-extended';
+import { mock, MockProxy } from 'vitest-mock-extended';
 import { OptTranslatePipe } from './opt-translate.pipe';
 
 describe('OptionalTranslatePipe', () => {

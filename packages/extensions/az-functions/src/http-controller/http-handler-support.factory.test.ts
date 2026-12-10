@@ -1,8 +1,8 @@
 import { HttpRequest, InvocationContext } from '@azure/functions';
 import { HttpResponseInit } from '@azure/functions/types/http';
-import { CalledWithMock, mock, mockFn, MockProxy } from 'jest-mock-extended';
 import { AuthContext } from 'security';
 import { getPartialFixture } from 'test-utilities';
+import { mock, mockFn, MockProxy } from 'vitest-mock-extended';
 import { z } from 'zod';
 import {
   ControllerOperationBodyArgMetadata,
@@ -273,9 +273,11 @@ describe('HttpHandlerSupportFactory', () => {
         testProperty: 'test-value',
       };
 
-      const mockBodyProcessor: CalledWithMock<ResponsePartialProcessor> = mockFn<ResponsePartialProcessor>();
-      const mockHeaderProcessor: CalledWithMock<ResponsePartialProcessor> = mockFn<ResponsePartialProcessor>();
-      const mockStatusProcessor: CalledWithMock<ResponsePartialProcessor> = mockFn<ResponsePartialProcessor>();
+      const mockBodyProcessor: ReturnType<typeof mockFn<ResponsePartialProcessor>> = mockFn<ResponsePartialProcessor>();
+      const mockHeaderProcessor: ReturnType<typeof mockFn<ResponsePartialProcessor>> =
+        mockFn<ResponsePartialProcessor>();
+      const mockStatusProcessor: ReturnType<typeof mockFn<ResponsePartialProcessor>> =
+        mockFn<ResponsePartialProcessor>();
 
       beforeEach(() => {
         mockResponseProviderFactory.provideJsonBodyProcessor.mockReturnValue(mockBodyProcessor);

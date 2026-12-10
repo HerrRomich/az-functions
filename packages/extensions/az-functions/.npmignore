@@ -1,11 +1,10 @@
 # Exclude tests and config files
 /**/*.test.ts
 eslint.config.mjs
-jest.config.mjs
-jest.setup.mjs
-babel.config.mjs
 rollup.config.mjs
 tsconfig.json
 tsconfig.test.json
 /src/
 /coverage/
+vitest.config.mjs
+vitest.setup.mjs

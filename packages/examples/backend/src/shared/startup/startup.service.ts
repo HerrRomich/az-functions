@@ -1,4 +1,5 @@
-import { IStartupService, LOGGER_FACTORY, LoggerFactory } from '@herrromich/az-functions';
+import type { IStartupService, LoggerFactory } from '@herrromich/az-functions';
+import { LOGGER_FACTORY } from '@herrromich/az-functions';
 import { inject, injectable } from 'inversify';
 import { FleetSightMigrationService } from './migration.service';
 

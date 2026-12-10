@@ -1,7 +1,7 @@
-import { mock, MockProxy } from 'jest-mock-extended';
 import { Principal } from 'security';
 import { getPartialFixture } from 'test-utilities';
-import { FallbackPrincipalMergeService, PrincipalMergeService } from './principal-merge.service';
+import { mock, MockProxy } from 'vitest-mock-extended';
+import { FallbackPrincipalMergeService, PrincipalMergeService } from '.';
 
 describe('FallbackPrincipalMergeService', () => {
   const testPrincipal1 = getPartialFixture<Principal>({

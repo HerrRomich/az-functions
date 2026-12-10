@@ -1,5 +1,5 @@
 import { InvocationContext } from '@azure/functions';
-import { mock, MockProxy } from 'jest-mock-extended';
+import { mock, MockProxy } from 'vitest-mock-extended';
 import * as winston from 'winston';
 import {
   createPlatformContextValueKey,
@@ -9,8 +9,8 @@ import {
 import { PlatformExecutionContext } from './platform.execution.context';
 import { WrappedInvocationContext } from './wrapped-invocation-context';
 
-jest.mock('./wrapped-invocation-context', () => ({
-  WrappedInvocationContext: jest.fn(),
+vi.mock('./wrapped-invocation-context', () => ({
+  WrappedInvocationContext: vi.fn(),
 }));
 
 describe('PlatformExecutionContext', () => {
@@ -19,14 +19,16 @@ describe('PlatformExecutionContext', () => {
   let mockLogger: MockProxy<winston.Logger>;
   let mockChildLogger: MockProxy<winston.Logger>;
   let mockInvocationContext: MockProxy<InvocationContext>;
-  const mockWrappedContextConstructor = jest.mocked(WrappedInvocationContext);
+  const mockWrappedContextConstructor = vi.mocked(WrappedInvocationContext);
 
   beforeEach(() => {
     mockLogger = mock<winston.Logger>();
     mockChildLogger = mock<winston.Logger>();
     mockLogger.child.mockReturnValue(mockChildLogger);
     mockInvocationContext = mock<InvocationContext>();
-    mockWrappedContextConstructor.mockImplementation(() => mock<WrappedInvocationContext>());
+    mockWrappedContextConstructor.mockImplementation(function () {
+      return mock<WrappedInvocationContext>();
+    });
   });
 
   it('should create a PlatformExecutionContext with the provided invocation invocationContext and logger', () => {

@@ -1,5 +1,5 @@
-import { mock, MockProxy } from 'jest-mock-extended';
 import { FUNCTION_HANDLER_METADATA, TriggerHandlerMetadataError, TriggerHandlerMetadataReader } from 'shared';
+import { mock, MockProxy } from 'vitest-mock-extended';
 import { EVENT_HUB_HANDLER_TYPE } from './decorators/index';
 import { EventHubHandlerMetadataReader } from './event-hub-handler-metadata.reader';
 
@@ -44,9 +44,7 @@ describe('EventHubHandlerMetadataReader', () => {
     const testTrigger = 'test-trigger';
 
     it('should return the trigger metadata when metadata exists', () => {
-      jest
-        .spyOn(Reflect, 'getOwnMetadata')
-        .mockReturnValue({ type: 'event-hub-handler', path: '/test', method: 'get' });
+      vi.spyOn(Reflect, 'getOwnMetadata').mockReturnValue({ type: 'event-hub-handler', path: '/test', method: 'get' });
 
       const result = subject.getTriggerMetadata(TestController, testTrigger);
 
@@ -59,7 +57,7 @@ describe('EventHubHandlerMetadataReader', () => {
     });
 
     it('should throw an error when metadata type is not event-hub-handler', () => {
-      jest.spyOn(Reflect, 'getOwnMetadata').mockReturnValue({ type: 'not-event-hub-handler' });
+      vi.spyOn(Reflect, 'getOwnMetadata').mockReturnValue({ type: 'not-event-hub-handler' });
 
       expect(() => subject.getTriggerMetadata(TestController, testTrigger)).toThrowWithMessage(
         TriggerHandlerMetadataError,
@@ -73,7 +71,7 @@ describe('EventHubHandlerMetadataReader', () => {
     });
 
     it('should throw an error when metadata does not exist', () => {
-      jest.spyOn(Reflect, 'getOwnMetadata').mockReturnValue(undefined);
+      vi.spyOn(Reflect, 'getOwnMetadata').mockReturnValue(undefined);
 
       expect(() => subject.getTriggerMetadata(TestController, testTrigger)).toThrowWithMessage(
         TriggerHandlerMetadataError,

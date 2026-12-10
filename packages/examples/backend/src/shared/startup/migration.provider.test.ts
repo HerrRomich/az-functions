@@ -1,5 +1,5 @@
-import { mock } from 'jest-mock-extended';
 import { IFleetSightMigration } from 'shared/startup/migration.model';
+import { mock } from 'vitest-mock-extended';
 import { FleetSightMigrationProvider } from './migration.provider';
 
 describe('Migration provider', () => {

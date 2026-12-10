@@ -3,15 +3,15 @@ import {
   AUTHENTICATION_SERVICE,
   AuthenticationService,
   HttpTriggerDefinitionError,
+  OperationAuthenticationResolver,
   REST_APPLICATION_TAG_KEY,
 } from 'http-controller';
 import { Container } from 'inversify';
-import { mock, MockProxy } from 'jest-mock-extended';
 import { Logger } from 'logger';
 import { SecurityRequirementObject, SecuritySchemeObject } from 'openapi3-ts/oas30';
 import { getPartialFixture } from 'test-utilities';
+import { mock, MockProxy } from 'vitest-mock-extended';
 import { HttpOperationRegistration } from '../http-operations-registration.service';
-import { OperationAuthenticationResolver } from './operation-authentication.resolver';
 
 describe('OperationAuthenticationResolver', () => {
   let mockPlatformContainer: MockProxy<Container>;

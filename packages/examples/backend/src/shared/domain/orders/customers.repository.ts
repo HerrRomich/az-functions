@@ -1,4 +1,5 @@
-import { LOGGER_FACTORY, LoggerFactory } from '@herrromich/az-functions';
+import type { LoggerFactory } from '@herrromich/az-functions';
+import { LOGGER_FACTORY } from '@herrromich/az-functions';
 import { Transactional } from '@herrromich/transaction-manager';
 import { inject, injectable } from 'inversify';
 import { Selectable } from 'kysely';

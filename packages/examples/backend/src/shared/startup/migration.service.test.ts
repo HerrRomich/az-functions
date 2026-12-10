@@ -1,26 +1,36 @@
-import { DataSource } from '@herrromich/transaction-manager';
+import { AppConfig } from '@fleet-sight/shared/app-config';
 import { getPartialFixture } from '@utilities/test-utilities';
-import { mock, MockProxy } from 'jest-mock-extended';
-import { Migrator } from 'kysely';
-import { AppConfig } from 'shared/app.config';
+import { Migrator } from 'kysely/migration';
+import { mock, MockProxy } from 'vitest-mock-extended';
+import { FleetSightDatasource } from '../persistence';
 import { FleetSightMigrationProvider } from './migration.provider';
 import { FleetSightMigrationService, MigrationError } from './migration.service';
 
-jest.mock('kysely', () => {
-  const actualKysely = jest.requireActual('kysely');
+const { mockMigrator } = vi.hoisted(() => ({
+  mockMigrator: {
+    migrateToLatest: vi.fn(),
+  },
+}));
+
+vi.mock('kysely/migration', async () => {
+  const actualKysely = await vi.importActual<typeof import('kysely/migration')>('kysely/migration');
   return {
     ...actualKysely,
-    Migrator: jest.fn(),
+    Migrator: vi.fn(
+      class {
+        migrateToLatest = mockMigrator.migrateToLatest;
+      },
+    ),
   };
 });
 
 describe('Migration service', () => {
-  let mockDataSource: MockProxy<DataSource<unknown>>;
+  let mockDataSource: MockProxy<FleetSightDatasource>;
   let mockMigrationProvider: MockProxy<FleetSightMigrationProvider>;
   let subject: FleetSightMigrationService;
 
   beforeEach(() => {
-    mockDataSource = mock<DataSource<unknown>>();
+    mockDataSource = mock<FleetSightDatasource>();
     mockMigrationProvider = mock<FleetSightMigrationProvider>();
 
     const testAppConfig = getPartialFixture<AppConfig>({
@@ -32,11 +42,8 @@ describe('Migration service', () => {
   });
 
   describe('migrateToLatest', () => {
-    let mockMigrator: MockProxy<Migrator>;
-
     beforeEach(() => {
-      mockMigrator = mock<Migrator>();
-      jest.mocked(Migrator).mockReturnValue(mockMigrator);
+      mockMigrator.migrateToLatest.mockReset();
     });
 
     it('should call migrator to migrate to latest', async () => {

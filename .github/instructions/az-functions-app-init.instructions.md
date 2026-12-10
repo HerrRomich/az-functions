@@ -29,7 +29,7 @@ sourceMapSupport.install({ environment: 'node', overrideRetrieveFile: false });
   ```
 
   This patches the `zod` module with the `.openapi(...)` method used by DTO schemas; skipping it means any
-  schema calling `.openapi(...)` throws at import time. Jest suites need the same call in `jest.setup.mjs`
+  schema calling `.openapi(...)` throws at import time. Vitest suites need the same call in `vitest.setup.mjs`
   (each test file re-imports `zod` in isolation), so it isn't covered by importing `src/init.ts` in tests.
 - `init.ts` must not import controllers, handlers, or modules — it only sets up the runtime.
 

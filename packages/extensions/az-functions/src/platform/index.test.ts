@@ -1,6 +1,6 @@
 import { BindToFluentSyntax, ContainerModuleLoadOptions, ResolutionContext } from 'inversify';
-import { mock, MockProxy } from 'jest-mock-extended';
 import { LOGGER_NAME_PROVIDER, LoggerNameProvider } from 'logger';
+import { mock, MockProxy } from 'vitest-mock-extended';
 import { AzurePlatform, PlatformModule, STARTUP_SERVICE } from './index';
 import { REGISTER_TRIGGER_HANDLER_FACTORY, RegisterTriggerHandlerFactory } from './register-trigger-handler.factory';
 import { systemLoggerNameProvider } from './system-logger-name.provider';

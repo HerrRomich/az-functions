@@ -1,5 +1,5 @@
 import { PlatformContext, PlatformContextManager } from 'context';
-import { mock, MockProxy } from 'jest-mock-extended';
+import { mock, MockProxy } from 'vitest-mock-extended';
 import { SecurityContext } from './security-context';
 import { AuthContext, AUTHENTICATION_CONTEXT_KEY } from './security.model';
 

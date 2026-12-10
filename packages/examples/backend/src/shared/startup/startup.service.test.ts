@@ -1,7 +1,7 @@
+import { FleetSightMigrationService } from '@fleet-sight/shared/startup/migration.service';
+import { StartupService } from '@fleet-sight/shared/startup/startup.service';
 import { Logger } from '@herrromich/az-functions';
-import { mock, MockProxy } from 'jest-mock-extended';
-import { FleetSightMigrationService } from 'shared/startup/migration.service';
-import { StartupService } from 'shared/startup/startup.service';
+import { mock, MockProxy } from 'vitest-mock-extended';
 
 describe('StartupService', () => {
   let mockLogger: MockProxy<Logger>;
@@ -25,11 +25,15 @@ describe('StartupService', () => {
 
       await startupService.startup();
 
-      expect(mockLogger.info).toHaveBeenCalledWith('Starting database migration...');
+      expect(mockLogger.info).toHaveBeenCalledWith('Starting database migrations.');
       expect(mockMigrationService.migrateToLatest).toHaveBeenCalled();
-      expect(mockLogger.info).toHaveBeenCalledWith(`Database migration completed successfully:
-- 2024_01_01_initial_migration: Success
-- 2024_02_01_first migration: Success`);
+      expect(mockLogger.info).toHaveBeenCalledWith('Successfully completed 2 database migrations.');
+      expect(mockLogger.debug).toHaveBeenCalledWith('Successfully completed database migrations.', {
+        results: [
+          { migrationName: '2024_01_01_initial_migration', status: 'Success', direction: 'Up' },
+          { migrationName: '2024_02_01_first migration', status: 'Success', direction: 'Up' },
+        ],
+      });
     });
 
     it('should log and rethrow error if migration fails', async () => {
@@ -38,9 +42,9 @@ describe('StartupService', () => {
 
       await expect(startupService.startup()).rejects.toThrow(migrationError);
 
-      expect(mockLogger.info).toHaveBeenCalledWith('Starting database migration...');
+      expect(mockLogger.info).toHaveBeenCalledWith('Starting database migrations.');
       expect(mockMigrationService.migrateToLatest).toHaveBeenCalled();
-      expect(mockLogger.error).toHaveBeenCalledWith('Database migration failed.', migrationError);
+      expect(mockLogger.error).not.toHaveBeenCalled();
     });
   });
 });

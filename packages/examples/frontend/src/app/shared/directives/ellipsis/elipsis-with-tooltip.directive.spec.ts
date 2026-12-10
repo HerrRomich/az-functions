@@ -1,6 +1,6 @@
 import { ElementRef, Renderer2 } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { MockProxy, mock, mockDeep } from 'jest-mock-extended';
+import { MockProxy, mock, mockDeep } from 'vitest-mock-extended';
 import { EllipsisWithTooltipDirective } from './ellipsis-with-tooltip.directive';
 
 describe('EllipsisWithTooltipDirective', () => {
@@ -18,8 +18,8 @@ describe('EllipsisWithTooltipDirective', () => {
       },
     });
     mockTooltip.getBoundingClientRect.mockReturnValue({ width: 200, height: 20 } as DOMRect);
-    jest.spyOn(mockTargetElement, 'cloneNode').mockReturnValue(mockTooltip);
-    jest.spyOn(mockTargetElement, 'getBoundingClientRect').mockReturnValue({
+    vi.spyOn(mockTargetElement, 'cloneNode').mockReturnValue(mockTooltip);
+    vi.spyOn(mockTargetElement, 'getBoundingClientRect').mockReturnValue({
       left: 100,
       top: 50,
       width: 100,
@@ -27,7 +27,7 @@ describe('EllipsisWithTooltipDirective', () => {
     } as DOMRect);
     mockRenderer = mockDeep();
 
-    jest.spyOn(window, 'getComputedStyle').mockReturnValue({
+    vi.spyOn(window, 'getComputedStyle').mockReturnValue({
       backgroundColor: 'rgb(255,255,255)',
     } as CSSStyleDeclaration);
     Object.defineProperty(window, 'innerWidth', { writable: true, configurable: true, value: 800 });
@@ -46,7 +46,7 @@ describe('EllipsisWithTooltipDirective', () => {
   });
 
   afterEach(() => {
-    jest.restoreAllMocks();
+    vi.restoreAllMocks();
   });
 
   it('should create an instance', () => {
@@ -113,7 +113,7 @@ describe('EllipsisWithTooltipDirective', () => {
       const parent = document.createElement('div');
       parent.appendChild(mockTargetElement);
 
-      jest.spyOn(window, 'getComputedStyle').mockImplementation(el => {
+      vi.spyOn(window, 'getComputedStyle').mockImplementation(el => {
         if (el === mockTargetElement) {
           return { backgroundColor: 'rgba(0, 0, 0, 0)' } as CSSStyleDeclaration;
         }
@@ -129,7 +129,7 @@ describe('EllipsisWithTooltipDirective', () => {
     });
 
     it('should return own background color if not transparent', () => {
-      jest.spyOn(window, 'getComputedStyle').mockReturnValue({
+      vi.spyOn(window, 'getComputedStyle').mockReturnValue({
         backgroundColor: 'rgb(4,5,6)',
       } as CSSStyleDeclaration);
 

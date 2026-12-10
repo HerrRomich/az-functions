@@ -18,7 +18,7 @@ export const javascriptConfig = [
       globals: {
         ...globals.browser,
         ...globals.node,
-        ...globals.jest,
+        ...globals.vitest,
       },
     },
   },
@@ -95,6 +95,8 @@ export function getTypescriptConfig(rootName, tsConfigName = 'tsconfig.json', ts
         '@typescript-eslint/no-explicit-any': 'off',
         'sonarjs/no-nested-functions': 'off',
         'sonarjs/no-clear-text-protocols': 'off',
+        // Vitest constructor mocks must use `function` implementations.
+        'prefer-arrow-callback': 'off',
       },
     },
   ];

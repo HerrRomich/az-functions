@@ -1,4 +1,5 @@
-import { RestApplication, TriggerHandlerClass } from '@herrromich/az-functions';
+import type { TriggerHandlerClass } from '@herrromich/az-functions';
+import { RestApplication } from '@herrromich/az-functions';
 import { CONSOLE_REST_APPLICATION, ConsoleControllers } from './console';
 import { EVENT_HUB_REST_APPLICATION, EventHubControllers } from './event-hub/index';
 import { LOGGING_REST_APPLICATION, LoggingControllers } from './logging';

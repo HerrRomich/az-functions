@@ -1,8 +1,8 @@
 import * as sourceMapSupport from '@forks/source-map-support';
 import './init';
 
-jest.mock('@forks/source-map-support', () => ({
-  install: jest.fn(),
+vi.mock('@forks/source-map-support', () => ({
+  install: vi.fn(),
 }));
 
 describe('Initialization', () => {

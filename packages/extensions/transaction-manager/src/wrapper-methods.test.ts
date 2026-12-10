@@ -1,5 +1,6 @@
-import { mock, mockDeep, MockProxy } from 'jest-mock-extended';
 import { ControlledTransaction } from 'kysely';
+import type { Mock } from 'vitest';
+import { mock, mockDeep, MockProxy } from 'vitest-mock-extended';
 import { TransactionManager, TransactionManagerError } from './transaction-manager.model';
 import {
   getNestedTransactionalMethod,
@@ -8,16 +9,16 @@ import {
 } from './transactional-methods';
 import { callMandatory, callNested, callNever, callNotSupported, callRequired } from './wrapper-methods';
 
-jest.mock('./transactional-methods');
+vi.mock('./transactional-methods');
 
 describe('Wrapper Methods', () => {
   let mockTransactionalManager: TransactionManager<any>;
   let mockTransaction: ControlledTransaction<any> | undefined;
-  let mockOriginalMethod: jest.Mock;
+  let mockOriginalMethod: Mock;
   let mockService: MockProxy<any>;
-  let mockTransactionalMethod: jest.Mock;
-  let mockNonTransactionalMethod: jest.Mock;
-  let mockNestedTransactionalMethod: jest.Mock;
+  let mockTransactionalMethod: Mock;
+  let mockNonTransactionalMethod: Mock;
+  let mockNestedTransactionalMethod: Mock;
 
   beforeEach(() => {
     mockTransaction = undefined;
@@ -31,15 +32,15 @@ describe('Wrapper Methods', () => {
         },
       },
     });
-    mockOriginalMethod = jest.fn();
+    mockOriginalMethod = vi.fn();
     mockService = mock<any>();
 
-    mockTransactionalMethod = jest.fn();
-    jest.mocked(getTransactionalMethod).mockReturnValue(mockTransactionalMethod);
-    mockNonTransactionalMethod = jest.fn();
-    jest.mocked(getNonTransactionalMethod).mockReturnValue(mockNonTransactionalMethod);
-    mockNestedTransactionalMethod = jest.fn();
-    jest.mocked(getNestedTransactionalMethod).mockReturnValue(mockNestedTransactionalMethod);
+    mockTransactionalMethod = vi.fn();
+    vi.mocked(getTransactionalMethod).mockReturnValue(mockTransactionalMethod);
+    mockNonTransactionalMethod = vi.fn();
+    vi.mocked(getNonTransactionalMethod).mockReturnValue(mockNonTransactionalMethod);
+    mockNestedTransactionalMethod = vi.fn();
+    vi.mocked(getNestedTransactionalMethod).mockReturnValue(mockNestedTransactionalMethod);
   });
 
   describe('callRequired', () => {

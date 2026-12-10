@@ -1,7 +1,7 @@
 import { EmbeddedViewRef, TemplateRef, ViewContainerRef } from '@angular/core';
 import { FormControl, FormControlStatus } from '@angular/forms';
-import { DeepMockProxy, MockProxy, mock, mockDeep } from 'jest-mock-extended';
 import { EMPTY, Subject } from 'rxjs';
+import { DeepMockProxy, MockProxy, mock, mockDeep } from 'vitest-mock-extended';
 import { ErrorRootDirective } from './error-root.directive';
 import { ErrorContext, FirstErrorDirective } from './first-error.directive';
 

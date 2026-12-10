@@ -2,27 +2,27 @@ import { TraceContext } from '@azure/functions';
 import { Context, ROOT_CONTEXT, trace } from '@opentelemetry/api';
 import { Logger } from '@opentelemetry/api-logs';
 import { LoggerProvider } from '@opentelemetry/sdk-logs';
-import { mock, MockProxy } from 'jest-mock-extended';
 import { getPartialFixture } from 'test-utilities';
+import { mock, MockProxy } from 'vitest-mock-extended';
 import { PlatformLogInfo } from './logger.model';
 import { OtelLogger } from './otel.logger';
 
-jest.mock('@opentelemetry/api', () => {
-  const originalModule = jest.requireActual('@opentelemetry/api');
+vi.mock('@opentelemetry/api', async () => {
+  const originalModule = await vi.importActual<typeof import('@opentelemetry/api')>('@opentelemetry/api');
   return {
     ...originalModule,
     trace: {
       ...originalModule.trace,
-      setSpanContext: jest.fn(),
+      setSpanContext: vi.fn(),
     },
   };
 });
-jest.mock('@opentelemetry/api-logs', () => {
-  const originalModule = jest.requireActual('@opentelemetry/api-logs');
+vi.mock('@opentelemetry/api-logs', async () => {
+  const originalModule = await vi.importActual<typeof import('@opentelemetry/api-logs')>('@opentelemetry/api-logs');
   return {
     ...originalModule,
-    Logger: jest.fn().mockImplementation(() => ({
-      emit: jest.fn(),
+    Logger: vi.fn().mockImplementation(() => ({
+      emit: vi.fn(),
     })),
   };
 });
@@ -60,7 +60,7 @@ describe('OtelLogger', () => {
 
   it('should log to the underlying LoggerProvider with invocationContext', () => {
     const mockContext = mock<Context>();
-    jest.mocked(trace.setSpanContext).mockReturnValue(mockContext);
+    vi.mocked(trace.setSpanContext).mockReturnValue(mockContext);
 
     subject.log({ ...testLogInfo, traceContext: testTraceContext });
 

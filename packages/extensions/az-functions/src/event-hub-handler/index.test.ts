@@ -1,6 +1,6 @@
 import { BindInWhenOnFluentSyntax, BindToFluentSyntax, ContainerModuleLoadOptions } from 'inversify';
-import { mock, MockProxy } from 'jest-mock-extended';
 import { TRIGGER_HANDLER_REGISTRATION_SERVICE } from 'shared';
+import { mock, MockProxy } from 'vitest-mock-extended';
 import { EventHubHandlerMetadataReader } from './event-hub-handler-metadata.reader';
 import { EventHubHandlerFactory } from './event-hub-handler.factory';
 import { EventHubTriggerSupportFactory } from './event-hub-trigger-support.factory';

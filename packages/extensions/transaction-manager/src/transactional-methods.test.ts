@@ -1,5 +1,6 @@
-import { DeepMockProxy, mock, mockDeep, MockProxy } from 'jest-mock-extended';
 import { Command, ControlledTransaction, ControlledTransactionBuilder, IsolationLevel } from 'kysely';
+import type { Mock } from 'vitest';
+import { DeepMockProxy, mock, mockDeep, MockProxy } from 'vitest-mock-extended';
 import { Isolation } from './decorators';
 import { TransactionManager } from './transaction-manager.model';
 import {
@@ -8,7 +9,7 @@ import {
   getTransactionalMethod,
 } from './transactional-methods';
 
-jest.mock('uuid', () => ({
+vi.mock('uuid', () => ({
   v4: () => 'unique-savepoint-id',
 }));
 
@@ -17,7 +18,7 @@ describe('Transactional methods', () => {
   let mockTransactionBuilder: MockProxy<ControlledTransactionBuilder<any>>;
   let mockStartedTransaction: MockProxy<ControlledTransaction<any>>;
   let mockStoredTransaction: ControlledTransaction<any> | undefined;
-  let mockOriginalMethod: jest.Mock;
+  let mockOriginalMethod: Mock;
   let mockService: MockProxy<any>;
 
   beforeEach(() => {
@@ -25,7 +26,7 @@ describe('Transactional methods', () => {
     mockTransactionBuilder = mock<ControlledTransactionBuilder<any>>();
     mockTransactionalManager = mockDeep<TransactionManager<any>>({
       kysely: {
-        startTransaction: jest.fn().mockReturnValue(mockTransactionBuilder),
+        startTransaction: vi.fn().mockReturnValue(mockTransactionBuilder),
       },
       storage: {
         get transaction() {
@@ -39,7 +40,7 @@ describe('Transactional methods', () => {
     mockTransactionalManager.storage.run.mockImplementation(async (_store: any, fn: () => any) => {
       return fn();
     });
-    mockOriginalMethod = jest.fn().mockResolvedValue('original-method-result');
+    mockOriginalMethod = vi.fn().mockResolvedValue('original-method-result');
     mockService = mock<any>();
     mockStartedTransaction = mock<ControlledTransaction<any>>();
   });

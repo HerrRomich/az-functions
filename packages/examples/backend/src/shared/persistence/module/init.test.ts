@@ -1,29 +1,29 @@
-import { mock } from 'jest-mock-extended';
 import { CompiledQuery, DatabaseConnection } from 'kysely';
 import * as pg from 'pg';
 import { types } from 'pg';
+import { mock } from 'vitest-mock-extended';
 import { initPersistence } from './init';
 
-jest.mock('pg', () => {
-  const requireActual = jest.requireActual('pg');
+vi.mock('pg', async () => {
+  const requireActual = await vi.importActual<typeof import('pg')>('pg');
   return {
     ...requireActual,
     types: {
       ...requireActual.types,
-      setTypeParser: jest.fn(),
+      setTypeParser: vi.fn(),
     },
   };
 });
-jest.mock('kysely', () => ({
-  ...jest.requireActual('kysely'),
-  CompiledQuery: { raw: jest.fn() },
+vi.mock('kysely', async () => ({
+  ...(await vi.importActual<typeof import('kysely')>('kysely')),
+  CompiledQuery: { raw: vi.fn() },
 }));
 
 describe('initPersistence', () => {
   it('should set type parsers on pg types', async () => {
     const mockConnection = mock<DatabaseConnection>();
     const mockPgTypesCompiledQuery = mock<CompiledQuery>();
-    jest.mocked(CompiledQuery.raw).mockImplementation((sql, _params) => {
+    vi.mocked(CompiledQuery.raw).mockImplementation((sql, _params) => {
       if (sql.includes("SELECT oid, typname from pg_type WHERE typname in ('geometry')")) {
         return mockPgTypesCompiledQuery;
       } else {

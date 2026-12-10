@@ -1,12 +1,6 @@
 import { EVENT_HUB_NAME } from '@fleet-sight/shared/event-nub';
-import {
-  EventHubHandler,
-  EventHubMessageWrapper,
-  LOGGER_FACTORY,
-  LoggerFactory,
-  Messages,
-  OnEventHubTrigger,
-} from '@herrromich/az-functions';
+import type { EventHubMessageWrapper, LoggerFactory } from '@herrromich/az-functions';
+import { EventHubHandler, LOGGER_FACTORY, Messages, OnEventHubTrigger } from '@herrromich/az-functions';
 import { inject } from 'inversify';
 import { TruckTelemetryPayload, TruckTelemetryPayloadSchema } from './truck-telemetry.model';
 

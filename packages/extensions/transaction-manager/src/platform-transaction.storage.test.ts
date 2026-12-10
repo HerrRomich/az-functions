@@ -1,5 +1,5 @@
-import { mock } from 'jest-mock-extended';
 import { ControlledTransaction } from 'kysely';
+import { mock } from 'vitest-mock-extended';
 import { PlatformTransactionLocalStorage } from './platform-transaction.storage';
 
 describe('PlatformTransactionStorage', () => {

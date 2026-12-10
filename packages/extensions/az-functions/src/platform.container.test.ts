@@ -5,20 +5,20 @@ import {
   PlatformExecutionContextProvider,
 } from 'context';
 import { BindInWhenOnFluentSyntax, BindToFluentSyntax, Container, ContainerModule } from 'inversify';
-import { mock, MockProxy } from 'jest-mock-extended';
 import { LoggerConfiguration, provideLoggerModule } from 'logger';
 import { SecurityContext } from 'security';
+import { mock, MockProxy } from 'vitest-mock-extended';
 import { providePlatformContainer } from './platform.container';
 
-jest.mock('inversify', () => {
-  const original = jest.requireActual('inversify');
+vi.mock('inversify', async () => {
+  const original = await vi.importActual<typeof import('inversify')>('inversify');
   return {
     ...original,
-    Container: jest.fn(),
+    Container: vi.fn(),
   };
 });
 
-jest.mock('logger');
+vi.mock('logger');
 
 describe('providePlatformContainer', () => {
   let mockContainer: MockProxy<Container>;
@@ -32,8 +32,10 @@ describe('providePlatformContainer', () => {
     mockOnFluentSyntax = mock<BindInWhenOnFluentSyntax<unknown>>();
     mockLoggerModule = mock<ContainerModule>();
 
-    jest.mocked(Container).mockReturnValue(mockContainer);
-    jest.mocked(provideLoggerModule).mockReturnValue(mockLoggerModule);
+    vi.mocked(Container).mockImplementation(function () {
+      return mockContainer;
+    });
+    vi.mocked(provideLoggerModule).mockReturnValue(mockLoggerModule);
     mockContainer.bind.mockReturnValue(mockFluentSyntax);
     mockFluentSyntax.to.mockReturnValue(mockOnFluentSyntax);
     mockFluentSyntax.toSelf.mockReturnValue(mockOnFluentSyntax);

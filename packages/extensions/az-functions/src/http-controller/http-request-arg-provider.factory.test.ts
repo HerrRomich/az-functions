@@ -1,9 +1,9 @@
 import { HttpRequest, InvocationContext } from '@azure/functions';
-import { mock, mockFn, MockProxy } from 'jest-mock-extended';
 import { AuthContext } from 'security';
 import { HandlerArgsParseError } from 'shared';
 import { getPartialFixture } from 'test-utilities';
 import { Writable } from 'type-fest';
+import { mock, mockFn, MockProxy } from 'vitest-mock-extended';
 import { z } from 'zod';
 import { BadRequestError } from './http-controller.model';
 import { HttpRequestArgProvider, HttpRequestProcessorInput } from './http-handler-support.factory';

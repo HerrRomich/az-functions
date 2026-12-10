@@ -8,11 +8,11 @@ import {
 } from 'context';
 import { StatusCodes } from 'http-status-codes';
 import { Container } from 'inversify';
-import { fn, Mock } from 'jest-mock';
-import { CalledWithMock, mock, mockFn, MockProxy } from 'jest-mock-extended';
 import { Logger } from 'logger';
 import { AuthContext, AUTHENTICATION_CONTEXT_KEY } from 'security';
 import { getPartialFixture } from 'test-utilities';
+import type { Mock } from 'vitest';
+import { mock, mockFn, MockProxy } from 'vitest-mock-extended';
 import { CommonHttpTriggerError, UnauthorizedError } from './http-controller.model';
 import {
   HttpHandlerSupportFactory,
@@ -21,13 +21,15 @@ import {
 } from './http-handler-support.factory';
 import { HttpHandlerFactory, RequestHandler } from './http-handler.factory';
 import { HttpOperationRegistration } from './http-operations-registration.service';
-import { AuthenticationHandler, AuthenticatorProvider } from './security/authenticator.provider';
+import { AuthenticationHandler, AuthenticatorProvider } from './security';
 
-jest.mock('logger', () => {
-  const originalModule = jest.requireActual('logger');
+vi.mock('logger', async () => {
+  const originalModule = await vi.importActual<typeof import('logger')>('logger');
   return {
     ...originalModule,
-    adjustContextLoggerMetadata: jest.fn(),
+    adjustContextLoggerMetadata: vi.fn(),
+    // Type-only export referenced at runtime by emitted decorator metadata.
+    LoggerFactory: undefined,
   };
 });
 
@@ -54,13 +56,13 @@ describe('HttpHandlerFactory', () => {
     mockLogger = mock();
 
     mockSupportService = mock<HttpHandlerSupportFactory>();
-    mockArgsProvider = fn<HttpRequestArgsProvider>();
+    mockArgsProvider = vi.fn<HttpRequestArgsProvider>();
     mockSupportService.createRequestArgsProvider.mockReturnValue(mockArgsProvider);
-    mockResponseProcessor = fn<HttpResponseProcessor>();
+    mockResponseProcessor = vi.fn<HttpResponseProcessor>();
     mockSupportService.createResponseProcessor.mockReturnValue(mockResponseProcessor);
 
     mockAuthenticationProviderService = mock<AuthenticatorProvider>();
-    mockAuthenticator = fn<AuthenticationHandler>();
+    mockAuthenticator = vi.fn<AuthenticationHandler>();
     mockAuthenticationProviderService.provideAuthenticator.mockReturnValue(mockAuthenticator);
 
     subject = new HttpHandlerFactory(
@@ -75,7 +77,7 @@ describe('HttpHandlerFactory', () => {
     const testResponse = { testProp: 'testVal' };
     const testHttpResponses = new HttpResponse({ jsonBody: testResponse });
 
-    let mockMethod: CalledWithMock<(...args: unknown[]) => Promise<unknown>>;
+    let mockMethod: ReturnType<typeof mockFn<(...args: unknown[]) => Promise<unknown>>>;
 
     const testRegistrationData = getPartialFixture<HttpOperationRegistration>({
       operationId: 'test-controllerMethod',

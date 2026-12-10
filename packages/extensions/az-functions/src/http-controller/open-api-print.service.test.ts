@@ -1,16 +1,16 @@
-import { mock, MockProxy } from 'jest-mock-extended';
 import { Logger } from 'logger';
 import * as fs from 'node:fs';
+import * as process from 'node:process';
 import { getPartialFixture } from 'test-utilities';
+import { mock, MockProxy } from 'vitest-mock-extended';
 import { RestApplication } from './http-controller.model';
 import { OpenApiDefinitionService } from './open-api-definition.service';
 import { OpenApiPrintService } from './open-api-print.service';
 
-jest.mock('node:fs');
+vi.mock('node:fs');
+vi.mock('node:process', () => ({ cwd: vi.fn(), env: {} }));
 
 describe('OpenApiPrintService', () => {
-  const OLD_ENV = process.env;
-
   const testApplications = [
     getPartialFixture<RestApplication>({
       name: 'test-application1',
@@ -25,7 +25,8 @@ describe('OpenApiPrintService', () => {
   let openApiPrintService: OpenApiPrintService;
 
   beforeEach(() => {
-    process.env = { ...OLD_ENV };
+    delete process.env['OPEN_API_PRINT_PATH'];
+    vi.mocked(process.cwd).mockReturnValue('/my/test/path');
     mockDefinitionService = mock<OpenApiDefinitionService>();
     mockDefinitionService.getApplications.mockReturnValue(testApplications.map(app => app.name));
 
@@ -33,12 +34,8 @@ describe('OpenApiPrintService', () => {
     openApiPrintService = new OpenApiPrintService(mockDefinitionService, () => mockLogger);
   });
 
-  afterEach(() => {
-    process.env = OLD_ENV;
-  });
-
   it('should print OpenAPI definitions', () => {
-    jest.spyOn(process, 'cwd').mockReturnValue('/my/test/path');
+    vi.mocked(process.cwd).mockReturnValue('/my/test/path');
 
     openApiPrintService.printOpenApi();
 
@@ -50,8 +47,8 @@ describe('OpenApiPrintService', () => {
   });
 
   it('should create the print path if it does not exist', () => {
-    jest.spyOn(process, 'cwd').mockReturnValue('/my/test/path');
-    jest.mocked(fs.statSync).mockReturnValue(undefined);
+    vi.mocked(process.cwd).mockReturnValue('/my/test/path');
+    vi.mocked(fs.statSync).mockReturnValue(undefined);
 
     openApiPrintService.printOpenApi();
 
@@ -59,8 +56,8 @@ describe('OpenApiPrintService', () => {
   });
 
   it('should not create the print path if it exists', () => {
-    jest.spyOn(process, 'cwd').mockReturnValue('/my/test/path');
-    jest.mocked(fs.statSync).mockReturnValue({} as fs.Stats);
+    vi.mocked(process.cwd).mockReturnValue('/my/test/path');
+    vi.mocked(fs.statSync).mockReturnValue({} as fs.Stats);
 
     openApiPrintService.printOpenApi();
 

@@ -1,5 +1,5 @@
 import { InvocationContext } from '@azure/functions';
-import { mock } from 'jest-mock-extended';
+import { mock } from 'vitest-mock-extended';
 import {
   AzFunctionsDecoratorError,
   FUNCTION_HANDLER_METADATA,

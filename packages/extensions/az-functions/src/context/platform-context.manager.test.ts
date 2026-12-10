@@ -1,10 +1,10 @@
-import { mock, MockProxy } from 'jest-mock-extended';
 import { AsyncLocalStorage } from 'node:async_hooks';
+import { mock, MockProxy } from 'vitest-mock-extended';
 import { BasePlatformContextManager } from './platform-context.manager';
 import { PlatformContext } from './platform-context.model';
 
-jest.mock('node:async_hooks', () => ({
-  AsyncLocalStorage: jest.fn(),
+vi.mock('node:async_hooks', () => ({
+  AsyncLocalStorage: vi.fn(),
 }));
 
 describe('BasePlatformContextManager', () => {
@@ -13,13 +13,15 @@ describe('BasePlatformContextManager', () => {
 
   beforeEach(() => {
     mockStorage = mock<AsyncLocalStorage<any>>();
-    jest.mocked(AsyncLocalStorage).mockReturnValue(mockStorage);
+    vi.mocked(AsyncLocalStorage).mockImplementation(function () {
+      return mockStorage;
+    });
     subject = new BasePlatformContextManager();
   });
 
   it('should run callback with provided platform invocationContext and return its result', () => {
     const mockContext = mock<PlatformContext>();
-    const mockCallBack = jest.fn(() => {
+    const mockCallBack = vi.fn(() => {
       expect(subject.active()).toBe(mockContext);
       return 'result';
     });

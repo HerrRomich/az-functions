@@ -1,7 +1,7 @@
 import { HttpRequest, HttpResponse } from '@azure/functions';
 import { PlatformContext, PlatformContextManager } from 'context';
-import { mock, MockProxy } from 'jest-mock-extended';
 import { AzFunctionsError } from 'shared';
+import { mock, MockProxy } from 'vitest-mock-extended';
 import { z } from 'zod';
 import { CONTEXT_LOGGER_METADATA, SanitizerOptions } from './logger.model';
 import { adjustContextLoggerMetadata, sanitizeMetadata } from './logger.utils';

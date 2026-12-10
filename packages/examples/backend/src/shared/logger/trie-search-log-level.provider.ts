@@ -1,10 +1,5 @@
-import {
-  DEFAULT_LOG_LEVEL,
-  LogLevel,
-  LogLevelProvider,
-  SYSTEM_LOGGER_NAME_PREFIX,
-  TrieSearchService,
-} from '@herrromich/az-functions';
+import type { LogLevel, LogLevelProvider } from '@herrromich/az-functions';
+import { DEFAULT_LOG_LEVEL, SYSTEM_LOGGER_NAME_PREFIX, TrieSearchService } from '@herrromich/az-functions';
 import { inject, optional } from 'inversify';
 import { PERSISTENCE_KYSELY_LOGGER_NAME } from '../persistence/module';
 

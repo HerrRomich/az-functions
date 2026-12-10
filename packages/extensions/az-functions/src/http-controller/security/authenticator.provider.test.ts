@@ -1,13 +1,17 @@
 import { HttpRequest } from '@azure/functions';
 import { AuthenticationService, ForbiddenError, UnauthorizedError } from 'http-controller';
-import { mock, mockFn, MockProxy } from 'jest-mock-extended';
 import { Logger } from 'logger';
 import { AuthContext, AuthenticationError, Principal } from 'security';
 import { getPartialFixture } from 'test-utilities';
+import { mock, mockFn, MockProxy } from 'vitest-mock-extended';
+import {
+  AuthenticationHandler,
+  AuthenticatorProvider,
+  FallbackPrincipalMergeService,
+  OperationAuthenticationResolver,
+  SecurityBindingObject,
+} from '.';
 import { HttpOperationRegistration } from '../http-operations-registration.service';
-import { AuthenticationHandler, AuthenticatorProvider } from './authenticator.provider';
-import { OperationAuthenticationResolver, SecurityBindingObject } from './operation-authentication.resolver';
-import { FallbackPrincipalMergeService } from './principal-merge.service';
 
 describe('AuthenticatorProvider', () => {
   let mockAuthenticationResolver: MockProxy<OperationAuthenticationResolver>;

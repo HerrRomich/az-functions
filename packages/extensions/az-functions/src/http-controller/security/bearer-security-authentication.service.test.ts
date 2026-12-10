@@ -1,8 +1,7 @@
 import { HttpRequest } from '@azure/functions';
-import { DeepMockProxy, mock, mockDeep, MockProxy } from 'jest-mock-extended';
 import { AuthenticationError, Principal } from 'security';
-import { BearerSecurityAuthenticationService } from './bearer-security-authentication.service';
-import { BearerTokenService } from './bearer-token.service';
+import { DeepMockProxy, mock, mockDeep, MockProxy } from 'vitest-mock-extended';
+import { BearerSecurityAuthenticationService, BearerTokenService } from '.';
 
 describe('BearerSecurityAuthorizationService', () => {
   const testBearerToken = 'test-bearer-token';

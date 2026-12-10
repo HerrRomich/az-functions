@@ -2,6 +2,7 @@ import { HttpResponseInit } from '@azure/functions';
 import { TrucksRepository } from '@fleet-sight/shared/domain/fleet';
 import { IdDtoSchema } from '@fleet-sight/shared/rest';
 import { BEARER_HTTP_AUTHENTICATION } from '@fleet-sight/shared/security/index';
+import type { Logger, LoggerFactory } from '@herrromich/az-functions';
 import {
   AzFunctionsRuntimeError,
   BadRequestError,
@@ -9,9 +10,7 @@ import {
   Get,
   HttpController,
   HttpDirectResponseBuilder,
-  Logger,
   LOGGER_FACTORY,
-  LoggerFactory,
   NotFoundError,
   PathParam,
 } from '@herrromich/az-functions';

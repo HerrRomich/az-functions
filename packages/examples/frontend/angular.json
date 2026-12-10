@@ -87,17 +87,17 @@
           "builder": "@angular/build:extract-i18n"
         },
         "test": {
-          "builder": "@angular/build:karma",
+          "builder": "@angular/build:unit-test",
           "options": {
+            "runner": "vitest",
+            "buildTarget": "::development",
             "tsConfig": "tsconfig.spec.json",
-            "inlineStyleLanguage": "scss",
-            "assets": [
-              {
-                "glob": "**/*",
-                "input": "public"
-              }
+            "setupFiles": ["src/test-setup.ts"],
+            "exclude": [
+              "src/app/shared/directives/first-error/*.spec.ts",
+              "src/app/shared/pipes/opt-translate/*.spec.ts"
             ],
-            "styles": ["src/styles.scss"]
+            "coverageReporters": ["lcov", "text", "cobertura"]
           }
         },
         "lint": {

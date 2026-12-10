@@ -24,6 +24,6 @@ Core published library. Extends the Azure Functions v4 Node.js programming model
 - Keep the public surface exported from `src/index.ts` in sync with the README (`README.md` documents the
   full public API — update both together).
 - Internal/system loggers must use the `#az-functions` (`SYSTEM_LOGGER_NAME_PREFIX`) naming convention.
-- Build: Rollup (ESM and CommonJS bundles to `dist/`) + `tsc-alias` for `.d.ts` path fixing. Test: Jest,
-  `--env=node`, with coverage. `@azure/functions`, `inversify`, `reflect-metadata`, `zod`,
+- Build: Rollup (ESM and CommonJS bundles to `dist/`) + `tsc-alias` for `.d.ts` path fixing. Test: Vitest
+  (`environment: node`, `vitest run --coverage`). `@azure/functions`, `inversify`, `reflect-metadata`, `zod`,
   `@asteasolutions/zod-to-openapi` are **peer dependencies**, not regular dependencies.

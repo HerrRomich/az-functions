@@ -1,8 +1,7 @@
 import { Logger, LOGGER_FACTORY } from '@herrromich/az-functions';
-import { DataSource, registerDataSource } from '@herrromich/transaction-manager';
+import { registerDataSource } from '@herrromich/transaction-manager';
 import { getPartialFixture } from '@utilities/test-utilities';
 import { Container } from 'inversify';
-import { mock, MockProxy } from 'jest-mock-extended';
 import {
   CamelCasePlugin,
   CompiledQuery,
@@ -13,30 +12,34 @@ import {
   PostgresDialect,
 } from 'kysely';
 import { Pool } from 'pg';
+import { mock, MockProxy } from 'vitest-mock-extended';
 import { APP_CONFIG } from '../../app-config';
-import { DB_FACTORY, IFleetSightDatabase, KYSELY_DIALECT_FACTORY, PersistenceModule, PG_POOL_PROVIDER } from './index';
+import { IFleetSightDatabase } from '../database';
+import { DB_FACTORY, FleetSightDatasource, KYSELY_DIALECT_FACTORY, PersistenceModule, PG_POOL_PROVIDER } from './index';
 import { initPersistence } from './init';
 
-jest.mock('pg', () => ({
-  ...jest.requireActual('pg'),
-  Pool: jest.fn(),
+vi.mock('pg', async () => ({
+  ...(await vi.importActual<typeof import('pg')>('pg')),
+  Pool: vi.fn(),
 }));
-jest.mock('@herrromich/transaction-manager', () => {
-  const originalModule = jest.requireActual('@herrromich/transaction-manager');
+vi.mock('@herrromich/transaction-manager', async () => {
+  const originalModule = await vi.importActual<typeof import('@herrromich/transaction-manager')>(
+    '@herrromich/transaction-manager',
+  );
   return {
     ...originalModule,
-    registerDataSource: jest.fn(),
+    registerDataSource: vi.fn(),
   };
 });
-jest.mock('kysely', () => ({
-  ...jest.requireActual('kysely'),
-  Kysely: jest.fn(),
-  PostgresDialect: jest.fn(),
-  CamelCasePlugin: jest.fn(),
-  CompiledQuery: { raw: jest.fn() },
+vi.mock('kysely', async () => ({
+  ...(await vi.importActual<typeof import('kysely')>('kysely')),
+  Kysely: vi.fn(),
+  PostgresDialect: vi.fn(),
+  CamelCasePlugin: vi.fn(),
+  CompiledQuery: { raw: vi.fn() },
 }));
-jest.mock('./init', () => ({
-  initPersistence: jest.fn(),
+vi.mock('./init', async () => ({
+  initPersistence: vi.fn(),
 }));
 
 describe('PersistenceModule', () => {
@@ -51,6 +54,9 @@ describe('PersistenceModule', () => {
         secureConnection: true,
         schema: 'test-schema',
       },
+      eventHubNamespace: 'test.servicebus.windows.net',
+      apiClientId: '00000000-0000-4000-8000-000000000001',
+      tenantId: '00000000-0000-4000-8000-000000000002',
     });
     container.loadSync(PersistenceModule);
 
@@ -60,7 +66,9 @@ describe('PersistenceModule', () => {
 
   it('should configure pg Pool with correct parameters', () => {
     const mockPool = mock<Pool>();
-    jest.mocked(Pool).mockReturnValue(mockPool);
+    vi.mocked(Pool).mockImplementation(function () {
+      return mockPool;
+    });
 
     const poolProvider = container.get(PG_POOL_PROVIDER);
     const pool = poolProvider();
@@ -77,7 +85,9 @@ describe('PersistenceModule', () => {
 
   it('should provide Postgrees Dialect with correct search_path onCreateConnection', async () => {
     const mockPostgresDialect = mock<PostgresDialect>();
-    jest.mocked(PostgresDialect).mockReturnValue(mockPostgresDialect);
+    vi.mocked(PostgresDialect).mockImplementation(function () {
+      return mockPostgresDialect;
+    });
     const mockPool = mock<Pool>();
     container.rebindSync(PG_POOL_PROVIDER).toFactory(() => () => {
       return mockPool;
@@ -93,7 +103,7 @@ describe('PersistenceModule', () => {
     expect(dialect).toBe(mockPostgresDialect);
 
     const mockConnection = mock<DatabaseConnection>();
-    const onCreateConnection = jest.mocked(PostgresDialect).mock.calls[0]![0].onCreateConnection!;
+    const onCreateConnection = vi.mocked(PostgresDialect).mock.calls[0]![0].onCreateConnection!;
     expect(initPersistence).not.toHaveBeenCalled();
     await onCreateConnection(mockConnection);
     expect(initPersistence).toHaveBeenCalledWith(mockConnection, 'test-schema');
@@ -103,9 +113,13 @@ describe('PersistenceModule', () => {
     const mockPostgresDialect = mock<PostgresDialect>();
     container.rebindSync(KYSELY_DIALECT_FACTORY).toFactory(() => () => mockPostgresDialect);
     const mockPlugin = mock<CamelCasePlugin>();
-    jest.mocked(CamelCasePlugin).mockReturnValue(mockPlugin);
+    vi.mocked(CamelCasePlugin).mockImplementation(function () {
+      return mockPlugin;
+    });
     const mockKysely = mock<Kysely<unknown>>();
-    jest.mocked(Kysely).mockReturnValue(mockKysely);
+    vi.mocked(Kysely).mockImplementation(function () {
+      return mockKysely;
+    });
 
     const dbFactory = container.get(DB_FACTORY);
     const database = dbFactory();
@@ -118,43 +132,46 @@ describe('PersistenceModule', () => {
     });
     expect(database).toBe(mockKysely);
 
-    const logFunction = (jest.mocked(Kysely).mock.calls[0]![0] as KyselyConfig).log! as KyselyLogger;
+    const logFunction = (vi.mocked(Kysely).mock.calls[0]![0] as KyselyConfig).log! as KyselyLogger;
     await logFunction({
       level: 'query',
       query: getPartialFixture<CompiledQuery>({ sql: 'SELECT 1', parameters: [] }),
       queryDurationMillis: 10,
     });
-    expect(mockLogger.debug).toHaveBeenCalledWith('Kysely Query:', {
+    expect(mockLogger.debug).toHaveBeenCalledWith('Kysely query.', {
       query: 'SELECT 1',
       parameters: [],
-      durationMillis: 10,
     });
+    expect(mockLogger.silly).toHaveBeenCalledWith('Kysely query details:', {
+      query: { sql: 'SELECT 1', parameters: [] },
+      duration: '10ms',
+    });
+    const queryError = new Error('Test error');
     await logFunction({
       level: 'error',
-      error: new Error('Test error'),
+      error: queryError,
       query: getPartialFixture<CompiledQuery>({ sql: 'SELECT 1', parameters: [] }),
       queryDurationMillis: 10,
     });
-    expect(mockLogger.error).toHaveBeenCalledWith('Kysely Query Error', {
-      error: new Error('Test error'),
-      query: 'SELECT 1',
-      parameters: [],
-      durationMillis: 10,
+    expect(mockLogger.error).toHaveBeenCalledWith('Kysely query error', {
+      error: queryError,
+      query: { sql: 'SELECT 1', parameters: [] },
+      durationMillis: '10ms',
     });
   });
 
   it('should register DataSource with Kysely factory', () => {
     const mockKysely = mock<Kysely<IFleetSightDatabase>>();
     container.rebindSync(DB_FACTORY).toFactory(() => () => mockKysely);
-    const mockDataSource = mock<DataSource<unknown>>();
-    jest.mocked(registerDataSource).mockReturnValueOnce(mockDataSource);
+    const mockDataSource = mock<FleetSightDatasource>();
+    vi.mocked(registerDataSource).mockReturnValueOnce(mockDataSource as any);
 
-    const dataSource = container.get<DataSource<unknown>>(DataSource);
+    const dataSource = container.get(FleetSightDatasource);
 
     expect(registerDataSource).toHaveBeenCalledWith(expect.any(Function));
     expect(dataSource).toBe(mockDataSource);
 
-    const dataSourceFactory = jest.mocked(registerDataSource).mock.calls[0]![0];
+    const dataSourceFactory = vi.mocked(registerDataSource).mock.calls[0]![0];
     const resultKysely = dataSourceFactory();
     expect(resultKysely).toBe(mockKysely);
   });

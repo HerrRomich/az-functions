@@ -3,31 +3,31 @@ import { Resource, resourceFromAttributes } from '@opentelemetry/resources';
 import { BatchLogRecordProcessor, LoggerProvider } from '@opentelemetry/sdk-logs';
 import { ATTR_SERVICE_INSTANCE_ID, ATTR_SERVICE_NAME, ATTR_SERVICE_VERSION } from '@opentelemetry/semantic-conventions';
 import { ResolutionContext } from 'inversify';
-import { fn, Mock, mocked } from 'jest-mock';
-import { mock, MockProxy } from 'jest-mock-extended';
 import { getPartialFixture } from 'test-utilities';
+import type { Mock } from 'vitest';
+import { mock, MockProxy } from 'vitest-mock-extended';
 import * as winston from 'winston';
 import { bindLoggerFactory, bindOtelLoggerProvider, bindWinstonLogger } from './bindings';
 import { AzFunctionsTransport } from './log-transport.service';
 import { LOG_LEVELS, LOGGER_NAME_PROVIDER, LoggerNameProvider } from './logger.model';
 
-jest.mock('./log-transport.service');
-jest.mock('winston', () => {
-  const actual = jest.requireActual('winston');
+vi.mock('./log-transport.service');
+vi.mock('winston', async () => {
+  const actual = await vi.importActual<typeof import('winston')>('winston');
   return {
     ...actual,
-    createLogger: jest.fn(),
+    createLogger: vi.fn(),
     format: {
-      combine: jest.fn(),
-      timestamp: jest.fn(),
-      splat: jest.fn(),
-      metadata: jest.fn(),
+      combine: vi.fn(),
+      timestamp: vi.fn(),
+      splat: vi.fn(),
+      metadata: vi.fn(),
     },
   };
 });
-jest.mock('@opentelemetry/sdk-logs');
-jest.mock('@opentelemetry/resources');
-jest.mock('@azure/monitor-opentelemetry-exporter');
+vi.mock('@opentelemetry/sdk-logs');
+vi.mock('@opentelemetry/resources');
+vi.mock('@azure/monitor-opentelemetry-exporter');
 
 describe('logger bindings', () => {
   let mockContext: MockProxy<ResolutionContext>;
@@ -45,15 +45,15 @@ describe('logger bindings', () => {
       mockContext.get.calledWith(winston.Logger).mockReturnValue(mockLogger);
       mockContext.get.calledWith(AzFunctionsTransport).mockReturnValue(mockTransport);
 
-      const mockLoggerCreator = mocked(winston.createLogger).mockImplementation(() => mockLogger);
+      const mockLoggerCreator = vi.mocked(winston.createLogger).mockImplementation(() => mockLogger);
       const mockCombinedFormat = mock<winston.Logform.Format>();
-      const mockFormatter = mocked(winston.format.combine).mockImplementation(() => mockCombinedFormat);
+      const mockFormatter = vi.mocked(winston.format.combine).mockImplementation(() => mockCombinedFormat);
       const mockSplatFormat = mock<winston.Logform.Format>();
-      mocked(winston.format.splat).mockImplementation(() => mockSplatFormat);
+      vi.mocked(winston.format.splat).mockImplementation(() => mockSplatFormat);
       const mockTimestampFormat = mock<winston.Logform.Format>();
-      mocked(winston.format.timestamp).mockImplementation(() => mockTimestampFormat);
+      vi.mocked(winston.format.timestamp).mockImplementation(() => mockTimestampFormat);
       const mockMetadataFormat = mock<winston.Logform.Format>();
-      mocked(winston.format.metadata).mockImplementation(() => mockMetadataFormat);
+      vi.mocked(winston.format.metadata).mockImplementation(() => mockMetadataFormat);
 
       const logger = bindWinstonLogger(mockContext);
 
@@ -76,7 +76,7 @@ describe('logger bindings', () => {
 
     beforeEach(() => {
       mockLogger = mock<winston.Logger>();
-      nameProvider = fn<LoggerNameProvider>().mockReturnValue('testLogger');
+      nameProvider = vi.fn<LoggerNameProvider>().mockReturnValue('testLogger');
 
       mockContext = mock<ResolutionContext>();
       mockContext.get.calledWith(winston.Logger).mockReturnValue(mockLogger);
@@ -125,13 +125,19 @@ describe('logger bindings', () => {
   describe('bindOtelLoggerProvider', () => {
     it('should bind logger provider with the provided configuration', () => {
       const mockLoggerProvider = mock<LoggerProvider>();
-      const mockProviderCreator = mocked(LoggerProvider).mockReturnValue(mockLoggerProvider);
+      const mockProviderCreator = vi.mocked(LoggerProvider).mockImplementation(function () {
+        return mockLoggerProvider;
+      });
       const mockResource = getPartialFixture<Resource>();
-      const mockResourceCreator = mocked(resourceFromAttributes).mockReturnValue(mockResource);
+      const mockResourceCreator = vi.mocked(resourceFromAttributes).mockReturnValue(mockResource);
       const mockBatchProcessor = mock<BatchLogRecordProcessor>();
-      const mockProcessorCreator = mocked(BatchLogRecordProcessor).mockReturnValue(mockBatchProcessor);
+      const mockProcessorCreator = vi.mocked(BatchLogRecordProcessor).mockImplementation(function () {
+        return mockBatchProcessor;
+      });
       const mockExporter = mock<AzureMonitorLogExporter>();
-      const mockExporterCreator = mocked(AzureMonitorLogExporter).mockReturnValue(mockExporter);
+      const mockExporterCreator = vi.mocked(AzureMonitorLogExporter).mockImplementation(function () {
+        return mockExporter;
+      });
 
       const testOtelConfiguration = {
         applicationInsightsConnectionString: 'test-connection-string',

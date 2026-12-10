@@ -1,9 +1,9 @@
 import { InvocationContext } from '@azure/functions';
 import { PLATFORM_CONTEXT_MANAGER, PLATFORM_CONTEXT_PROVIDER, PlatformContextManager } from 'context';
 import { Container } from 'inversify';
-import { CalledWithMock, mock, mockFn, MockProxy } from 'jest-mock-extended';
 import { Logger } from 'logger';
 import { getPartialFixture } from 'test-utilities';
+import { mock, mockFn, MockProxy } from 'vitest-mock-extended';
 import { EventHubHandlerFactory } from './event-hub-handler.factory';
 import { EventHubTriggerSupportFactory } from './event-hub-trigger-support.factory';
 import { EventhubTriggerRegistration } from './event-hub-triggers-registration.service';
@@ -31,7 +31,7 @@ describe('EventHubHandlerFactory', () => {
   let subject: EventHubHandlerFactory;
 
   const mockContext = mock<InvocationContext>();
-  let mockMethod: CalledWithMock<(...args: unknown[]) => Promise<void>>;
+  let mockMethod: ReturnType<typeof mockFn<(...args: unknown[]) => Promise<void>>>;
 
   beforeEach(() => {
     mockLogger = mock<Logger>();
@@ -55,7 +55,7 @@ describe('EventHubHandlerFactory', () => {
     it('should create a handler that invokes the provided method with the correct arguments', async () => {
       const mockMessages = ['message1', 'message2'];
 
-      const mockArgsProvider = jest.fn().mockResolvedValue(['arg1Value', 'arg2Value']);
+      const mockArgsProvider = vi.fn().mockResolvedValue(['arg1Value', 'arg2Value']);
       mockEventHubTriggerService.buildArgProviders.mockReturnValue(mockArgsProvider);
 
       const handler = subject.createHandler(testRegistrationData, mockMethod);
@@ -73,7 +73,7 @@ describe('EventHubHandlerFactory', () => {
       const mockMessages = ['message1', 'message2'];
       const testError = new Error('Test error');
 
-      const mockArgsProvider = jest.fn().mockResolvedValue(['arg1Value', 'arg2Value']);
+      const mockArgsProvider = vi.fn().mockResolvedValue(['arg1Value', 'arg2Value']);
       mockEventHubTriggerService.buildArgProviders.mockReturnValue(mockArgsProvider);
       mockMethod.mockRejectedValue(testError);
 

@@ -2,7 +2,8 @@
   "extends": "./tsconfig.json",
   "compilerOptions": {
     "outDir": "test",
-    "types": ["node", "reflect-metadata", "jest", "jest-extended", "jest-mock-extended"]
+    "types": ["node", "reflect-metadata", "vitest/globals"]
   },
+  "include": ["src/**/*.ts", "../../../vitest-extended.d.ts"],
   "exclude": ["node_modules", "dist", "test"]
 }

@@ -1,6 +1,6 @@
 import { BindInWhenOnFluentSyntax, BindToFluentSyntax, ContainerModuleLoadOptions } from 'inversify';
-import { mock, MockProxy } from 'jest-mock-extended';
 import { TRIGGER_HANDLER_REGISTRATION_SERVICE } from 'shared';
+import { mock, MockProxy } from 'vitest-mock-extended';
 import { HttpControllerMetadataReader } from './http-controller-metadata.reader';
 import { HttpHandlerFactory } from './http-handler.factory';
 import { HttpOperationsRegistrationService } from './http-operations-registration.service';

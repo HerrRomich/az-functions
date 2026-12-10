@@ -12,7 +12,7 @@
     "build:recursive": "pnpm -r --sort --filter {.}... run dist:build",
     "watch": "rollup --config rollup.config.mjs --watch",
     "watch:recursive": "pnpm -r --filter {.}... --parallel --stream run watch",
-    "test": "jest --env=node --colors --coverage",
+    "test": "vitest run --coverage",
     "lint": "eslint src",
     "lint:fix": "eslint src --fix",
     "ci:build": "pnpm lint && pnpm test && pnpm dist:build"
@@ -21,18 +21,16 @@
     "@herrromich/az-functions": "workspace:*"
   },
   "devDependencies": {
-    "@babel/preset-env": "catalog:",
     "@types/eslint": "catalog:",
-    "@types/jest": "catalog:",
     "@types/lodash": "catalog:",
     "@types/node": "catalog:",
     "eslint": "catalog:",
-    "jest": "catalog:",
+    "@vitest/coverage-v8": "catalog:",
     "jest-extended": "catalog:",
-    "jest-mock-extended": "catalog:",
+    "vitest": "catalog:",
+    "vitest-mock-extended": "catalog:",
     "rimraf": "catalog:",
     "rollup": "catalog:",
-    "ts-jest": "catalog:",
     "type-fest": "catalog:",
     "typescript": "catalog:"
   },

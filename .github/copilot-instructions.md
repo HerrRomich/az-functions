@@ -42,7 +42,7 @@ tested against each other in CI.
   optional OpenTelemetry / Application Insights export.
 - **Frontend**: Angular (standalone, signals via `@ngrx/signals`), Angular Material, OpenLayers (`ol`),
   MSAL (`@azure/msal-angular`/`browser`) for auth, OpenAPI Generator CLI for typed API clients.
-- **Testing**: Jest (`ts-jest`/Babel) with `jest-extended` and `jest-mock-extended`; coverage collected per
+- **Testing**: Vitest (globals, SWC for decorator metadata, `@vitest/coverage-v8`) with `jest-extended` and `vitest-mock-extended`; coverage collected per
   package.
 - **Build tooling**: Rollup (backend/library bundling), Angular CLI (`ng build`), TypeScript project builds
   (`tsc --build`) for lightweight packages.
@@ -103,7 +103,7 @@ Package- and area-specific rules live in scoped files under `.github/instruction
 - Libraries intended for npm publishing (`az-functions`, `transaction-manager`) must keep their `README.md`
   accurate — it is the primary public documentation — and treat `peerDependencies` correctly (don't move a
   peer dependency into `dependencies` without good reason).
-  - Prefer adding/adjusting Jest tests alongside code changes; most source files have a co-located
+  - Prefer adding/adjusting Vitest tests alongside code changes; most source files have a co-located
   `*.test.ts`.
 - Do not consult or cite `docs/way-of-working.md` (or its sub-pages) for guidance — it is an unfinished
   draft and excluded from consideration. This file is the current source of truth for conventions; infer

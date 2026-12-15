@@ -1,0 +1,27 @@
+import { injectable } from 'inversify';
+import { TriggerHandlerClass, TriggerHandlerMetadataReader } from 'shared';
+import {
+  SERVICE_BUS_HANDLER_TYPE,
+  SERVICE_BUS_QUEUE_TRIGGER_TYPE,
+  SERVICE_BUS_TOPIC_TRIGGER_TYPE,
+  ServiceBusHandlerMetadata,
+  ServiceBusTriggerMetadata,
+} from './decorators/index';
+
+@injectable()
+export class ServiceBusHandlerMetadataReader {
+  constructor(private readonly metadataReader: TriggerHandlerMetadataReader) {}
+
+  getHandlerClassMetadata(azureFunction: TriggerHandlerClass): ServiceBusHandlerMetadata {
+    return this.metadataReader.getTypedHandlerClassMetadata<ServiceBusHandlerMetadata>(azureFunction, [
+      SERVICE_BUS_HANDLER_TYPE,
+    ]);
+  }
+
+  getTriggerMetadata(azureFunction: TriggerHandlerClass, operation: string): ServiceBusTriggerMetadata {
+    return this.metadataReader.getTypedTriggerMetadata<ServiceBusTriggerMetadata>(azureFunction, operation, [
+      SERVICE_BUS_QUEUE_TRIGGER_TYPE,
+      SERVICE_BUS_TOPIC_TRIGGER_TYPE,
+    ]);
+  }
+}

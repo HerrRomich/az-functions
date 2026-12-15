@@ -3,7 +3,7 @@ import json from '@rollup/plugin-json';
 import { nodeResolve } from '@rollup/plugin-node-resolve';
 import terser from '@rollup/plugin-terser';
 import typescript from '@rollup/plugin-typescript';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { createRequire, isBuiltin } from 'node:module';
 import path from 'node:path';
 import dts from 'rollup-plugin-dts';
@@ -44,7 +44,29 @@ const azureFunctionsRequireInlinePlugin = {
       return null;
     }
 
-    return { code: `import __azureFunctions from '@azure/functions';\n${inlined}`, map: null };
+    // Same-line prefix: `map: null` keeps the existing source map, so no line may be added.
+    return { code: `import __azureFunctions from '@azure/functions'; ${inlined}`, map: null };
+  },
+};
+
+// Rollup ignores inline source maps of input files, so a bundled workspace library (built with `sourcemap: 'inline'`)
+// would map back to its `dist` output instead of its TypeScript sources. Loading the embedded map restores that chain.
+const inlineSourcemapLoaderPlugin = {
+  name: 'inline-sourcemap-loader',
+  load(id) {
+    if (!/\.[cm]?js$/.test(id) || id.includes(`${path.sep}node_modules${path.sep}`) || !existsSync(id)) {
+      return null;
+    }
+
+    const code = readFileSync(id, 'utf8');
+    const match = /\/\/# sourceMappingURL=data:application\/json;(?:charset=utf-8;)?base64,([A-Za-z0-9+/=]+)\s*$/.exec(
+      code,
+    );
+    if (!match) {
+      return null;
+    }
+
+    return { code: code.slice(0, match.index), map: JSON.parse(Buffer.from(match[1], 'base64').toString('utf8')) };
   },
 };
 
@@ -63,23 +85,29 @@ export function createRollupConfig({
   tsconfig = path.resolve(packageDir, 'tsconfig.json'),
   externals = [],
   outputs,
-  declarations = true,
   plugins = [],
   bundleAzureFunctions = false,
   externalizeDependencies = false,
 }) {
-  const externalNames = externalizeDependencies ? [...externals, ...readPackageDependencies(packageDir)] : externals;
-
-  // `@azure/functions` is never external: it is either bundled or routed through the interop shim.
-  const external = id => id !== '@azure/functions' && (isBuiltin(id) || matchesExternal(id, externalNames));
-
   return ({ watch }) => {
-    const minify = watch !== true || bundleAzureFunctions;
+    const isDevelopment = watch === true;
+    const minify = !isDevelopment;
+
+    // Watch mode always externalizes dependencies, so workspace libraries are loaded from their own `dist`.
+    const externalNames =
+      externalizeDependencies || isDevelopment ? [...externals, ...readPackageDependencies(packageDir)] : externals;
+
+    // `@azure/functions` is never external: it is either bundled or routed through the interop shim.
+    const external = id => id !== '@azure/functions' && (isBuiltin(id) || matchesExternal(id, externalNames));
 
     const jsConfig = {
       input,
       external,
+      treeshake: !isDevelopment,
+      // Wait for upstream workspace libraries to finish writing their `dist` before rebuilding.
+      watch: { chokidar: { awaitWriteFinish: { stabilityThreshold: 300, pollInterval: 50 } } },
       plugins: [
+        ...(isDevelopment ? [inlineSourcemapLoaderPlugin] : []),
         bundleAzureFunctions ? azureFunctionsRequireInlinePlugin : createAzureFunctionsInteropPlugin(packageDir),
         nodeResolve(),
         json(),
@@ -92,14 +120,10 @@ export function createRollupConfig({
         ...output,
         file: path.resolve(packageDir, file),
         sourcemap: 'inline',
-        sourcemapExcludeSources: true,
+        sourcemapExcludeSources: !isDevelopment,
         inlineDynamicImports: true,
       })),
     };
-
-    if (!declarations) {
-      return jsConfig;
-    }
 
     return [
       jsConfig,
@@ -110,9 +134,16 @@ export function createRollupConfig({
         // transitive types (e.g. inversify -> @inversifyjs/common) and leaks unresolved generics like
         // `ServiceIdentifier<T>` into the emitted declarations.
         plugins: [dts({ tsconfig, compilerOptions: { preserveSymlinks: false } })],
+        // One declaration file per source module (instead of a single bundle) so IDE auto-import can build
+        // module paths for every exported symbol.
         output: [
-          { file: path.resolve(packageDir, 'dist/index.d.mts'), format: 'es' },
-          { file: path.resolve(packageDir, 'dist/index.d.cts'), format: 'cjs' },
+          {
+            dir: path.resolve(packageDir, 'dist/src'),
+            format: 'es',
+            preserveModules: true,
+            preserveModulesRoot: path.resolve(packageDir, 'src'),
+            entryFileNames: '[name].d.ts',
+          },
         ],
       },
     ];

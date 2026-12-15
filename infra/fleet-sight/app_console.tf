@@ -115,16 +115,17 @@ resource "azurerm_windows_function_app" "console_backend" {
   storage_account_access_key = azurerm_storage_account.console_backend_storage.primary_access_key
 
   app_settings = {
-    "FUNCTIONS_WORKER_RUNTIME"                    = "node"
-    "WEBSITE_RUN_FROM_PACKAGE"                    = "${azurerm_storage_blob.console_backend_code.url}${data.azurerm_storage_account_sas.console_backend_code_sas.sas}"
-    "AzureWebJobsFeatureFlags"                    = "EnableWorkerIndexing"
-    "PersistenceConnectionString"                 = local.pg_connection_string
-    "PersistenceSecureConnection"                 = "false"
-    "PersistenceSchema"                           = postgresql_schema.fleet_sight_schema.name
-    "EventHubConnection__fullyQualifiedNamespace" = "${azurerm_eventhub_namespace.fleet-sight.name}.servicebus.windows.net"
-    "TenantId"                                    = var.tenant_id
-    "ApiClientId"                                 = var.api_client_id
-    "HASH"                                        = filemd5(local.console_backend_artifact_path)
+    "FUNCTIONS_WORKER_RUNTIME"                      = "node"
+    "WEBSITE_RUN_FROM_PACKAGE"                      = "${azurerm_storage_blob.console_backend_code.url}${data.azurerm_storage_account_sas.console_backend_code_sas.sas}"
+    "AzureWebJobsFeatureFlags"                      = "EnableWorkerIndexing"
+    "PersistenceConnectionString"                   = local.pg_connection_string
+    "PersistenceSecureConnection"                   = "false"
+    "PersistenceSchema"                             = postgresql_schema.fleet_sight_schema.name
+    "EventHubConnection__fullyQualifiedNamespace"   = "${azurerm_eventhub_namespace.fleet_sight.name}.servicebus.windows.net"
+    "ServiceBusConnection__fullyQualifiedNamespace" = "${azurerm_servicebus_namespace.fleet_sight.name}.servicebus.windows.net"
+    "TenantId"                                      = var.tenant_id
+    "ApiClientId"                                   = var.api_client_id
+    "HASH"                                          = filemd5(local.console_backend_artifact_path)
   }
 
   daily_memory_time_quota     = 0
@@ -157,16 +158,20 @@ resource "azurerm_windows_function_app" "console_backend" {
       auth_settings_v2
     ]
   }
+
+  depends_on = [
+    postgresql_extension.postgis
+  ]
 }
 
 resource "azurerm_role_assignment" "console_backend_eventhub_receiver" {
-  scope                = azurerm_eventhub_namespace.fleet-sight.id
+  scope                = azurerm_eventhub_namespace.fleet_sight.id
   role_definition_name = "Azure Event Hubs Data Receiver"
   principal_id         = azurerm_windows_function_app.console_backend.identity[0].principal_id
 }
 
 resource "azurerm_role_assignment" "console_backend_eventhub_sender" {
-  scope                = azurerm_eventhub_namespace.fleet-sight.id
+  scope                = azurerm_eventhub_namespace.fleet_sight.id
   role_definition_name = "Azure Event Hubs Data Sender"
   principal_id         = azurerm_windows_function_app.console_backend.identity[0].principal_id
 }

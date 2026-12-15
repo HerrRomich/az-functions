@@ -1,5 +1,3 @@
-import { EventHubHandlersModule } from 'event-hub-handler';
-import { HttpControllerModule } from 'http-controller';
 import { BindToFluentSyntax, Container, ResolutionContext } from 'inversify';
 import { LOGGER_FACTORY, LoggerConfiguration } from 'logger';
 import { PlatformModule } from 'platform';
@@ -7,6 +5,9 @@ import { PLATFORM_CONTAINER, SharedModule } from 'shared';
 import { mock, MockProxy } from 'vitest-mock-extended';
 import * as winston from 'winston';
 import { createContainers } from './framework.container';
+import { EventHubHandlersModule } from './handlers/event-hub-handler';
+import { HttpControllerModule } from './handlers/http-controller';
+import { ServiceBusHandlersModule } from './handlers/service-bus-handler';
 import { bindLoggerFactory } from './logger/bindings';
 import { providePlatformContainer } from './platform.container';
 
@@ -55,6 +56,7 @@ describe('createContainers', () => {
       PlatformModule,
       HttpControllerModule,
       EventHubHandlersModule,
+      ServiceBusHandlersModule,
     );
   });
 

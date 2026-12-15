@@ -20,6 +20,7 @@ describe('App config', () => {
       PersistenceSecureConnection: 'false',
       PersistenceSchema: 'test-schema',
       EventHubConnection__fullyQualifiedNamespace: 'test.servicebus.windows.net',
+      ServiceBusConnection__fullyQualifiedNamespace: 'test.servicebus.windows.net',
       ApiClientId: '00000000-0000-4000-8000-000000000001',
       TenantId: '00000000-0000-4000-8000-000000000002',
     };
@@ -33,7 +34,8 @@ describe('App config', () => {
         secureConnection: false,
         schema: 'test-schema',
       },
-      eventHubNamespace: 'test.servicebus.windows.net',
+      eventHubNamespaceFullyQualified: 'test.servicebus.windows.net',
+      serviceBusNamespaceFullyQualified: 'test.servicebus.windows.net',
       apiClientId: '00000000-0000-4000-8000-000000000001',
       tenantId: '00000000-0000-4000-8000-000000000002',
     });
@@ -41,9 +43,17 @@ describe('App config', () => {
 
   it('should throw error if environment variables are missing', () => {
     process.env = {};
-    expect(() => {
+    let thrownError: unknown;
+    try {
       container.loadSync(AppConfigModule);
       container.get(APP_CONFIG);
-    }).toThrowWithMessage(ConfigError, /^Invalid environment configuration:/);
+    } catch (error) {
+      thrownError = error;
+    }
+
+    expect(thrownError).toBeInstanceOf(ConfigError);
+    expect(thrownError).toMatchObject({
+      message: expect.stringMatching(/^Invalid environment configuration:/),
+    });
   });
 });

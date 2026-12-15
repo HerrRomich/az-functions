@@ -1,4 +1,4 @@
-import { util, z, ZodArray, ZodNumber, ZodObject } from 'zod';
+import { z, ZodArray, ZodNumber, ZodObject } from 'zod';
 
 export const IdDtoSchema = z.uuidv7();
 
@@ -19,7 +19,7 @@ const ResponsePageDtoSchema = z
   })
   .openapi('ResponsePage');
 
-export function provideListResponseDtoSchema<T extends z.ZodTypeAny>(
+export function provideListResponseDtoSchema<T extends z.ZodType>(
   dataSchema: T,
 ): ZodObject<{
   items: ZodArray<T>;
@@ -27,11 +27,9 @@ export function provideListResponseDtoSchema<T extends z.ZodTypeAny>(
   count: ZodNumber;
   total: ZodNumber;
 }> {
-  const zodObject: ZodObject<util.Extend<typeof ResponsePageDtoSchema.shape, { items: ZodArray<T> }>> =
-    ResponsePageDtoSchema.extend({
-      items: z.array(dataSchema).openapi({
-        description: 'The list of items for the current page',
-      }),
-    });
-  return zodObject;
+  return ResponsePageDtoSchema.extend({
+    items: z.array(dataSchema).openapi({
+      description: 'The list of items for the current page',
+    }),
+  });
 }

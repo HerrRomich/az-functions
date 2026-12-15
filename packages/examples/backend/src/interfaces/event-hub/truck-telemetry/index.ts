@@ -1,1 +1,1 @@
-export { TruckTelemetryHandler } from './truck-telemetry.handler';
+export { TruckTelemetryEventHubHandler } from './truck-telemetry-event-hub.handler';

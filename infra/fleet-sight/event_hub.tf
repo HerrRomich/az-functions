@@ -2,10 +2,13 @@ locals {
   eventhub_tags = merge(var.common_tags, {
     "resource" = "event-hub"
   })
-  dev_principal_object_ids = toset(values(var.dev_principals))
+  eventhub_assignment_principal_ids = merge(
+    { for principal_id in values(var.dev_principals) : principal_id => principal_id },
+    { console_backend = azurerm_windows_function_app.console_backend.identity[0].principal_id }
+  )
 }
 
-resource "azurerm_eventhub_namespace" "fleet-sight" {
+resource "azurerm_eventhub_namespace" "fleet_sight" {
   name                = "evhns-fleet-sight-${var.resources_suffix}"
   location            = var.location
   resource_group_name = azurerm_resource_group.fleet_sight.name
@@ -15,31 +18,31 @@ resource "azurerm_eventhub_namespace" "fleet-sight" {
   tags = local.eventhub_tags
 }
 
-resource "azurerm_eventhub" "fleet-sight" {
+resource "azurerm_eventhub" "fleet_sight" {
   name              = "evh-fleet-sight"
-  namespace_id      = azurerm_eventhub_namespace.fleet-sight.id
+  namespace_id      = azurerm_eventhub_namespace.fleet_sight.id
   partition_count   = 2
   message_retention = 1
 }
 
 resource "azurerm_role_assignment" "eventhub_receiver" {
-  for_each             = local.dev_principal_object_ids
-  scope                = azurerm_eventhub.fleet-sight.id
+  for_each             = local.eventhub_assignment_principal_ids
+  scope                = azurerm_eventhub.fleet_sight.id
   role_definition_name = "Azure Event Hubs Data Receiver"
   principal_id         = each.value
 }
 
 resource "azurerm_role_assignment" "eventhub_sender" {
-  for_each             = local.dev_principal_object_ids
-  scope                = azurerm_eventhub.fleet-sight.id
+  for_each             = local.eventhub_assignment_principal_ids
+  scope                = azurerm_eventhub.fleet_sight.id
   role_definition_name = "Azure Event Hubs Data Sender"
   principal_id         = each.value
 }
 
-resource "azurerm_eventhub_authorization_rule" "fleet-sight" {
+resource "azurerm_eventhub_authorization_rule" "fleet_sight" {
   name                = "evh-auth-fleet-sight"
-  namespace_name      = azurerm_eventhub_namespace.fleet-sight.name
-  eventhub_name       = azurerm_eventhub.fleet-sight.name
+  namespace_name      = azurerm_eventhub_namespace.fleet_sight.name
+  eventhub_name       = azurerm_eventhub.fleet_sight.name
   resource_group_name = azurerm_resource_group.fleet_sight.name
 
   listen = true

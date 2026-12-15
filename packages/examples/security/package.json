@@ -3,7 +3,7 @@
   "version": "0.0.1",
   "main": "dist/index.mjs",
   "type": "module",
-  "types": "dist/index.d.mts",
+  "types": "dist/src/index.d.ts",
   "private": true,
   "scripts": {
     "dist:clean": "rimraf ./dist",

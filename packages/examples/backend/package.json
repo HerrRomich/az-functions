@@ -25,6 +25,7 @@
     "@azure/event-hubs": "catalog:",
     "@azure/functions": "catalog:",
     "@azure/identity": "catalog:",
+    "@azure/service-bus": "catalog:",
     "@forks/source-map-support": "workspace:*",
     "@herrromich/az-functions": "workspace:*",
     "@herrromich/transaction-manager": "workspace:*",

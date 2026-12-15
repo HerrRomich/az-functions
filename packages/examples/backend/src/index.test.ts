@@ -7,13 +7,16 @@ import { LoggerModule } from '@fleet-sight/shared/logger/index';
 import { PersistenceModule } from '@fleet-sight/shared/persistence/index';
 import { RedisModule } from '@fleet-sight/shared/redis';
 import { SecurityModule } from '@fleet-sight/shared/security/index';
+import { ServiceBusModule } from '@fleet-sight/shared/service-bus';
 import { StartupModule } from '@fleet-sight/shared/startup/index';
 import { UtilitiesModule } from '@fleet-sight/shared/utils/index';
 import { startPlatform } from '@herrromich/az-functions';
+import { EventHubHandlers } from './interfaces/event-hub';
 import { ConsoleRestModule, HttpControllers, OrdersRestModule, RestApplications } from './interfaces/rest';
+import { ServiceBusHandlers } from './interfaces/service-bus';
 
 vi.mock('@herrromich/az-functions', async () => {
-  const originalModule = await vi.importActual<typeof import('@herrromich/az-functions')>('@herrromich/az-functions');
+  const originalModule = await vi.importActual('@herrromich/az-functions');
   return {
     ...originalModule,
     startPlatform: vi.fn(),
@@ -36,6 +39,7 @@ describe('start', () => {
       LoggerModule,
       RedisModule,
       EventHubModule,
+      ServiceBusModule,
       ConsoleRestModule,
       OrdersRestModule,
       ApplicationFleetModule,
@@ -46,7 +50,11 @@ describe('start', () => {
 
   it('should register all trigger handlers and REST applications', () => {
     const [platformConfig] = vi.mocked(startPlatform).mock.calls[0]!;
-    expect(platformConfig.triggerHandlerClasses).toEqual(HttpControllers);
+    expect(platformConfig.triggerHandlerClasses).toEqual([
+      ...HttpControllers,
+      ...EventHubHandlers,
+      ...ServiceBusHandlers,
+    ]);
     expect(platformConfig.restApplications).toEqual(RestApplications);
   });
 });

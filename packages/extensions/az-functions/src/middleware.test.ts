@@ -1,4 +1,3 @@
-import { OpenApiPrintService, OpenApiRegistrationService } from 'http-controller';
 import { Container, ContainerModule } from 'inversify';
 import { Logger, LOGGER_FACTORY } from 'logger';
 import { AzurePlatform, PlatformConfiguration } from 'platform';
@@ -7,6 +6,7 @@ import { getPartialFixture } from 'test-utilities';
 import type { MockInstance } from 'vitest';
 import { mock, MockProxy } from 'vitest-mock-extended';
 import { createContainers } from './framework.container';
+import { OpenApiPrintService, OpenApiRegistrationService } from './handlers/http-controller';
 import { startPlatform } from './middleware';
 
 vi.mock('./framework.container');

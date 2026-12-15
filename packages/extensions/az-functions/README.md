@@ -113,7 +113,7 @@ startPlatform({
 
 | Property                 | Type                     | Description                                                            |
 |--------------------------|--------------------------|------------------------------------------------------------------------|
-| `triggerHandlerClasses`  | `TriggerHandlerClass[]`  | HTTP controller and Event Hub handler classes to register.             |
+| `triggerHandlerClasses`  | `TriggerHandlerClass[]`  | HTTP controller, Event Hub and Service Bus handler classes.             |
 | `restApplications`       | `RestApplication[]`      | Optional REST application definitions (OpenAPI config, context path).  |
 | `modules`                | `ContainerModule[]`      | Inversify container modules loaded into the platform container.        |
 | `loggerConfiguration`    | `LoggerConfiguration`    | Optional logger and OpenTelemetry configuration.                       |
@@ -642,6 +642,98 @@ message.eventData         // EventHubEventData — event metadata (if withEventD
 message.valid             // boolean — whether validation succeeded
 ```
 
+## Service Bus Handler
+
+### Define a Service Bus Handler
+
+Use `@ServiceBusQueueHandler` or `@ServiceBusTopicHandler` (class decorators) to specify the queue or topic
+subscription, and `@OnServiceBusTrigger` (method decorator) to define the trigger method. Parameters use the
+same `@Message`, `@Messages`, `@RawMessage`, `@RawMessages` and `@InvocationCtx` decorators as Event Hub handlers
+(use `withMessageData` instead of `withEventData` to include message metadata):
+
+```ts
+import {
+  InvocationCtx,
+  Message,
+  OnServiceBusTrigger,
+  ServiceBusMessageWrapper,
+  ServiceBusQueueHandler,
+} from '@herrromich/az-functions';
+import { InvocationContext } from '@azure/functions';
+import { z } from 'zod';
+
+const orderSchema = z.object({ id: z.string() });
+type Order = z.infer<typeof orderSchema>;
+
+const propertiesSchema = z.object({ source: z.string() });
+type OrderProperties = z.infer<typeof propertiesSchema>;
+
+const systemPropertiesSchema = z.object({ messageId: z.string(), deliveryCount: z.number() });
+type OrderSystemProperties = z.infer<typeof systemPropertiesSchema>;
+
+@ServiceBusQueueHandler({ connection: 'ServiceBusConnection', queueName: 'orders' })
+export class OrdersHandler {
+  @OnServiceBusTrigger({ triggerId: 'orders-queue' })
+  async handle(
+    @Message({
+      withPayload: orderSchema,
+      withProperties: propertiesSchema,
+      withSystemProperties: systemPropertiesSchema,
+    })
+    message: ServiceBusMessageWrapper<Order, OrderProperties, OrderSystemProperties>,
+    @InvocationCtx() context: InvocationContext,
+  ): Promise<void> {
+    if (message.valid) {
+      context.log(`Order ${message.payload.id} (delivery ${message.systemProperties.deliveryCount})`);
+    }
+  }
+}
+```
+
+### Service Bus Decorators Reference
+
+| Decorator                         | Config                         | Description |
+|-----------------------------------|--------------------------------|-------------|
+| `@ServiceBusQueueHandler(config)` | `ServiceBusQueueHandlerConfig` | Queue handler: `connection`, `queueName`, `isSessionsEnabled?`, `autoCompleteMessages?`, `sdkBinding?`. |
+| `@ServiceBusTopicHandler(config)` | `ServiceBusTopicHandlerConfig` | Topic handler: `connection`, `topicName`, `subscriptionName`, `isSessionsEnabled?`. |
+| `@OnServiceBusTrigger(config?)`   | `OnServiceBusTriggerConfig`    | Trigger method: `triggerId?`, `cardinality?` (`'one'` default, or `'many'`), `extraInputs?`, `extraOutputs?`. |
+
+Message `properties` are the Service Bus application (user) properties. `systemProperties` is built from the
+trigger metadata and may contain: `messageId`, `deliveryCount`, `sessionId`, `correlationId`, `contentType`,
+`replyTo`, `replyToSessionId`, `to`, `subject`, `lockToken`, `enqueuedTimeUtc`, `expiresAtUtc`,
+`scheduledEnqueueTimeUtc`, `lockedUntilUtc`, `partitionKey`, `sequenceNumber`.
+
+All system properties are optional: keys missing from the trigger metadata are omitted. Values are passed through
+as delivered by the Functions host — `deliveryCount` is a number, `sequenceNumber` is a number or string, and the
+rest are strings (timestamps such as `enqueuedTimeUtc` are ISO strings, not `Date` objects). When no application
+properties exist, `properties` is an empty object.
+
+**`ServiceBusTriggerMessageArgConfig`** (for `@Message` / `@Messages`):
+
+| Option                  | Type       | Description |
+|-------------------------|------------|-------------|
+| `withPayload`           | `ZodType?` | Zod schema for the message body. |
+| `withProperties`        | `ZodType?` | Zod schema for the application (user) properties. |
+| `withSystemProperties`  | `ZodType?` | Zod schema for the system properties. |
+| `withMessageData`       | `true?`    | Include `messageData` (`messageId`, `deliveryCount`, `enqueuedTimeUtc`). |
+
+### `ServiceBusMessageWrapper<PAYLOAD, PROPERTIES, SYSTEM_PROPERTIES, MESSAGE_DATA>`
+
+Message metadata is taken from the Functions trigger metadata (`userProperties` and the system properties above;
+for `cardinality: 'many'` the `*Array` metadata entries are split per message):
+
+```ts
+message.payload           // PAYLOAD — validated message body
+message.properties        // PROPERTIES — application properties (if withProperties provided; otherwise omitted)
+message.systemProperties  // SYSTEM_PROPERTIES — system properties (if withSystemProperties provided; otherwise omitted)
+message.messageData       // ServiceBusMessageData — { messageId, deliveryCount, enqueuedTimeUtc } (if withMessageData: true)
+message.valid             // boolean — whether validation succeeded; when false, `error` holds the reason
+```
+
+Only the system properties listed above are exposed; a `withSystemProperties` schema should describe a subset of
+them.  `messageData` is the Service Bus counterpart of Event Hub's `eventData`; to use it, pass `true` as the fourth generic
+(`ServiceBusMessageWrapper<Order, undefined, undefined, true>`) together with `withMessageData: true`.
+
 ## Startup Service
 
 Register a startup hook that runs when the Azure Functions host starts:
@@ -1004,6 +1096,8 @@ startPlatform({
 
 If no `otelConfiguration` is provided, the framework falls back to the built-in Azure Functions `InvocationContext` logger.
 
+When `otelConfiguration` is set, buffered log records are flushed and the exporter is shut down automatically when the Functions host terminates (`app.hook.appTerminate`).
+
 
 ## Registering Unsupported Azure Functions Triggers
 
@@ -1036,7 +1130,7 @@ app.cosmosDB('cosmosDbTrigger', {
   handler: async (documents: unknown[], context: InvocationContext) => {
     // Wrap execution in the platform context for structured logging
     return contextManager.runWith(
-      contextProvider.providePlatformContext(context),
+      contextProvider.provide(context),
       async () => {
         logger.info(`Received ${documents.length} documents from Cosmos DB`);
         logger.debug('Processing documents', { documents });

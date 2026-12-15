@@ -1,7 +1,7 @@
-import { RestApplication } from 'http-controller';
 import { ContainerModule } from 'inversify';
 import { LoggerConfiguration } from 'logger';
 import { TriggerHandlerClass } from 'shared';
+import { RestApplication } from '../handlers/http-controller';
 
 /**
  * Represents the configuration for the platform, including trigger handlers, REST applications, modules, and optional logger configuration.

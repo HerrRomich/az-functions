@@ -23,7 +23,8 @@ describe('StartupModule', () => {
         secureConnection: false,
         schema: 'test-schema',
       },
-      eventHubNamespace: 'test.servicebus.windows.net',
+      eventHubNamespaceFullyQualified: 'test.servicebus.windows.net',
+      serviceBusNamespaceFullyQualified: 'test.servicebus.windows.net',
       apiClientId: '00000000-0000-4000-8000-000000000001',
       tenantId: '00000000-0000-4000-8000-000000000002',
     } satisfies AppConfig);

@@ -113,7 +113,7 @@ startPlatform({
 
 | Property                 | Type                     | Description                                                            |
 |--------------------------|--------------------------|------------------------------------------------------------------------|
-| `triggerHandlerClasses`  | `TriggerHandlerClass[]`  | HTTP controller and Event Hub handler classes to register.             |
+| `triggerHandlerClasses`  | `TriggerHandlerClass[]`  | HTTP controller, Event Hub and Service Bus handler classes.             |
 | `restApplications`       | `RestApplication[]`      | Optional REST application definitions (OpenAPI config, context path).  |
 | `modules`                | `ContainerModule[]`      | Inversify container modules loaded into the platform container.        |
 | `loggerConfiguration`    | `LoggerConfiguration`    | Optional logger and OpenTelemetry configuration.                       |
@@ -537,10 +537,10 @@ import { z } from 'zod';
 import { inject } from 'inversify';
 import {
   EventHubHandler,
+  EventHubMessages,
   EventHubMessageWrapper,
   LOGGER_FACTORY,
   LoggerFactory,
-  Messages,
   OnEventHubTrigger,
 } from '@herrromich/az-functions';
 
@@ -565,16 +565,16 @@ export class TruckTelemetryHandler {
 
   @OnEventHubTrigger({ cardinality: 'many' })
   async handleTelemetry(
-    @Messages({
+    @EventHubMessages({
       withPayload: TelemetryPayloadSchema,
-      withEventData: true,
+      withMessageData: true,
     })
     messages: EventHubMessageWrapper<TelemetryPayload, undefined, undefined, true>[],
   ): Promise<void> {
     this.logger.info(`Received ${messages.length} telemetry messages`, {
       messages: messages.map(msg => ({
         payload: msg.payload,
-        enqueuedTimeUtc: msg.eventData.enqueuedTimeUtc,
+        enqueuedTimeUtc: msg.messageData.enqueuedTimeUtc,
       })),
     });
   }
@@ -614,23 +614,28 @@ export class TruckTelemetryHandler {
 
 #### Parameter Decorators
 
-| Decorator            | Cardinality | Description                                      |
-|----------------------|-------------|--------------------------------------------------|
-| `@Message(config?)`  | `one`       | Injects a single validated message wrapper.      |
-| `@Messages(config?)` | `many`      | Injects an array of validated message wrappers.  |
-| `@RawMessage()`      | `one`       | Injects the raw unvalidated message.             |
-| `@RawMessages()`     | `many`      | Injects the raw unvalidated message array.       |
+| Decorator                    | Cardinality | Description |
+|------------------------------|-------------|-------------|
+| `@EventHubMessage(config?)`  | `one`       | Injects a single validated Event Hub message wrapper. |
+| `@EventHubMessages(config?)` | `many`      | Injects an array of validated Event Hub message wrappers. |
+| `@EventHubRawMessage()`       | `one`       | Injects the raw unvalidated Event Hub message. |
+| `@EventHubRawMessages()`      | `many`      | Injects the raw unvalidated Event Hub message array. |
+| `@Message(config?)`           | `one`       | Deprecated alias for `@EventHubMessage`. |
+| `@Messages(config?)`          | `many`      | Deprecated alias for `@EventHubMessages`. |
+| `@RawMessage()`               | `one`       | Deprecated alias for `@EventHubRawMessage`. |
+| `@RawMessages()`              | `many`      | Deprecated alias for `@EventHubRawMessages`. |
 
-**`EventHubTriggerMessageArgConfig`** (for `@Message` / `@Messages`):
+**`EventHubTriggerMessageArgConfig`** (for `@EventHubMessage` / `@EventHubMessages`):
 
 | Property                | Type       | Description                                                                  |
 |-------------------------|------------|------------------------------------------------------------------------------|
 | `withPayload`           | `ZodType?` | Schema to validate the message payload.                                      |
 | `withProperties`        | `ZodType?` | Schema to validate custom properties.                                        |
 | `withSystemProperties`  | `ZodType?` | Schema to validate system properties.                                        |
-| `withEventData`         | `true?`    | Include Event Hub event data (offset, sequence number, enqueued time, etc.). |
+| `withMessageData`       | `true?`    | Include Event Hub event data (offset, sequence number, enqueued time, etc.). |
+| `withEventData`         | `true?`    | Deprecated alias for `withMessageData`. |
 
-### `EventHubMessageWrapper<PAYLOAD, PROPERTIES, SYSTEM_PROPERTIES, EVENT_DATA>`
+### `EventHubMessageWrapper<PAYLOAD, PROPERTIES, SYSTEM_PROPERTIES, MESSAGE_DATA>`
 
 The wrapper type provides typed access to message components:
 
@@ -638,9 +643,114 @@ The wrapper type provides typed access to message components:
 message.payload           // PAYLOAD — validated message body
 message.properties        // PROPERTIES — custom properties (if schema provided)
 message.systemProperties  // SYSTEM_PROPERTIES — system properties (if schema provided)
-message.eventData         // EventHubEventData — event metadata (if withEventData: true)
+message.messageData       // EventHubMessageData — event metadata (if withMessageData: true)
+message.eventData         // EventHubMessageData — deprecated alias for messageData
 message.valid             // boolean — whether validation succeeded
 ```
+
+`EventHubEventData` and `EventHubEventDataSchema` are deprecated aliases for `EventHubMessageData` and
+`EventHubMessageDataSchema`.
+
+## Service Bus Handler
+
+### Define a Service Bus Handler
+
+Use `@ServiceBusHandler` (class decorator) to specify settings shared by its triggers, and
+`@OnServiceBusQueueTrigger` or `@OnServiceBusTopicTrigger` (method decorators) to configure each queue or topic
+subscription trigger.
+Use the Service Bus-specific `@ServiceBusMessage`, `@ServiceBusMessages`, `@ServiceBusRawMessage` and
+`@ServiceBusRawMessages` parameter decorators, together with `@InvocationCtx`.
+
+```ts
+import {
+  InvocationCtx,
+  ServiceBusMessage,
+  OnServiceBusQueueTrigger,
+  ServiceBusMessageWrapper,
+  ServiceBusHandler,
+} from '@herrromich/az-functions';
+import { InvocationContext } from '@azure/functions';
+import { z } from 'zod';
+
+const orderSchema = z.object({ id: z.string() });
+type Order = z.infer<typeof orderSchema>;
+
+const propertiesSchema = z.object({ source: z.string() });
+type OrderProperties = z.infer<typeof propertiesSchema>;
+
+const systemPropertiesSchema = z.object({ messageId: z.string(), deliveryCount: z.number() });
+type OrderSystemProperties = z.infer<typeof systemPropertiesSchema>;
+
+@ServiceBusHandler({ connection: 'ServiceBusConnection' })
+export class OrdersHandler {
+  @OnServiceBusQueueTrigger({ triggerId: 'orders-queue', queueName: 'orders' })
+  async handle(
+    @ServiceBusMessage({
+      withPayload: orderSchema,
+      withProperties: propertiesSchema,
+      withSystemProperties: systemPropertiesSchema,
+    })
+    message: ServiceBusMessageWrapper<Order, OrderProperties, OrderSystemProperties>,
+    @InvocationCtx() context: InvocationContext,
+  ): Promise<void> {
+    if (message.valid) {
+      context.log(`Order ${message.payload.id} (delivery ${message.systemProperties.deliveryCount})`);
+    }
+  }
+}
+```
+
+### Service Bus Decorators Reference
+
+| Decorator                                 | Config                            | Description |
+|-------------------------------------------|-----------------------------------|-------------|
+| `@ServiceBusHandler(config)`              | `ServiceBusHandlerConfig`         | Shared handler configuration: `connection`. |
+| `@OnServiceBusQueueTrigger(config)`       | `OnServiceBusQueueTriggerConfig`  | Queue trigger: `queueName`, `isSessionsEnabled?`, `autoCompleteMessages?`, `sdkBinding?`, `triggerId?`, `cardinality?` (`'one'` default, or `'many'`), `extraInputs?`, `extraOutputs?`. |
+| `@OnServiceBusTopicTrigger(config)`       | `OnServiceBusTopicTriggerConfig`  | Topic subscription trigger: `topicName`, `subscriptionName`, `isSessionsEnabled?`, `triggerId?`, `cardinality?` (`'one'` default, or `'many'`), `extraInputs?`, `extraOutputs?`. |
+
+#### Parameter Decorators
+
+| Decorator                       | Cardinality | Description |
+|---------------------------------|-------------|-------------|
+| `@ServiceBusMessage(config)`   | `one`       | Injects a single validated Service Bus message wrapper. |
+| `@ServiceBusMessages(config)`  | `many`      | Injects an array of validated Service Bus message wrappers. |
+| `@ServiceBusRawMessage()`       | `one`       | Injects the raw unvalidated Service Bus message. |
+| `@ServiceBusRawMessages()`      | `many`      | Injects the raw unvalidated Service Bus message array. |
+
+Message `properties` are the Service Bus application (user) properties. `systemProperties` is built from the
+trigger metadata and may contain: `messageId`, `deliveryCount`, `sessionId`, `correlationId`, `contentType`,
+`enqueuedTimeUtc`, `expiresAtUtc`, `partitionKey`, `sequenceNumber`.
+
+`messageId`, `deliveryCount`, `enqueuedTimeUtc`, `expiresAtUtc` and `sequenceNumber` are always present;
+`sessionId`, `correlationId`, `contentType` and `partitionKey` are optional.
+The trigger metadata is validated, so a message whose metadata does not match this shape fails with a definition error.
+`deliveryCount` and `sequenceNumber` are numbers, and the rest are strings (timestamps such as `enqueuedTimeUtc` are ISO strings, not `Date` objects).
+
+**`ServiceBusTriggerMessageArgConfig`** (for `@ServiceBusMessage` / `@ServiceBusMessages`):
+
+| Option                  | Type       | Description |
+|-------------------------|------------|-------------|
+| `withPayload`           | `ZodType?` | Zod schema for the message body. |
+| `withProperties`        | `ZodType?` | Zod schema for the application (user) properties. |
+| `withSystemProperties`  | `ZodType?` | Zod schema for the system properties. |
+| `withMessageData`       | `true?`    | Include `messageData` (`messageId`, `deliveryCount`, `enqueuedTimeUtc`, `sequenceNumber`, `expiresAtUtc`, `partitionKey?`). |
+
+### `ServiceBusMessageWrapper<PAYLOAD, PROPERTIES, SYSTEM_PROPERTIES, MESSAGE_DATA>`
+
+Message metadata is taken from the Functions trigger metadata (`applicationProperties` and the system properties above;
+for `cardinality: 'many'` the `*Array` metadata entries are split per message):
+
+```ts
+message.payload           // PAYLOAD — validated message body
+message.properties        // PROPERTIES — application properties (if withProperties provided; otherwise omitted)
+message.systemProperties  // SYSTEM_PROPERTIES — system properties (if withSystemProperties provided; otherwise omitted)
+message.messageData       // ServiceBusMessageData — { messageId, deliveryCount, enqueuedTimeUtc, sequenceNumber, expiresAtUtc, partitionKey? } (if withMessageData: true)
+message.valid             // boolean — whether validation succeeded; when false, `error` holds the reason
+```
+
+Only the system properties listed above are exposed; a `withSystemProperties` schema should describe a subset of
+them.  `messageData` is the Service Bus counterpart of Event Hub's `messageData`; to use it, pass `true` as the fourth generic
+(`ServiceBusMessageWrapper<Order, undefined, undefined, true>`) together with `withMessageData: true`.
 
 ## Startup Service
 
@@ -1004,6 +1114,8 @@ startPlatform({
 
 If no `otelConfiguration` is provided, the framework falls back to the built-in Azure Functions `InvocationContext` logger.
 
+When `otelConfiguration` is set, buffered log records are flushed and the exporter is shut down automatically when the Functions host terminates (`app.hook.appTerminate`).
+
 
 ## Registering Unsupported Azure Functions Triggers
 
@@ -1036,7 +1148,7 @@ app.cosmosDB('cosmosDbTrigger', {
   handler: async (documents: unknown[], context: InvocationContext) => {
     // Wrap execution in the platform context for structured logging
     return contextManager.runWith(
-      contextProvider.providePlatformContext(context),
+      contextProvider.provide(context),
       async () => {
         logger.info(`Received ${documents.length} documents from Cosmos DB`);
         logger.debug('Processing documents', { documents });

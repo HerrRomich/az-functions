@@ -8,6 +8,7 @@ const ProcessEnvSchema = z.object({
   PersistenceConnectionString: z.string(),
   PersistenceSecureConnection: z.string().transform(value => value.toLowerCase() === 'true'),
   EventHubConnection__fullyQualifiedNamespace: z.string(),
+  ServiceBusConnection__fullyQualifiedNamespace: z.string(),
   PersistenceSchema: z.string(),
   ApiClientId: z.uuid(),
   TenantId: z.uuid(),
@@ -19,7 +20,8 @@ export interface AppConfig {
     secureConnection: boolean;
     schema: string;
   };
-  eventHubNamespace: string;
+  eventHubNamespaceFullyQualified: string;
+  serviceBusNamespaceFullyQualified: string;
   apiClientId: string;
   tenantId: string;
 }
@@ -39,7 +41,8 @@ export const AppConfigModule = new ContainerModule(({ bind }) => {
         secureConnection: envData.PersistenceSecureConnection,
         schema: envData.PersistenceSchema,
       },
-      eventHubNamespace: envData.EventHubConnection__fullyQualifiedNamespace,
+      eventHubNamespaceFullyQualified: envData.EventHubConnection__fullyQualifiedNamespace,
+      serviceBusNamespaceFullyQualified: envData.ServiceBusConnection__fullyQualifiedNamespace,
       apiClientId: envData.ApiClientId,
       tenantId: envData.TenantId,
     };

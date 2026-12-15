@@ -8,6 +8,20 @@ import { createRollupConfig } from '../../../rollup.base.config.mjs';
 const require = createRequire(import.meta.url);
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
+// Forces a backend rebuild whenever a bundled workspace library is rebuilt in watch mode.
+function watchWorkspaceLibraries(packageNames) {
+  const files = packageNames.map(name =>
+    path.join(path.dirname(require.resolve(`${name}/package.json`)), 'dist/index.mjs'),
+  );
+
+  return {
+    name: 'watch-workspace-libraries',
+    buildStart() {
+      files.forEach(file => this.addWatchFile(file));
+    },
+  };
+}
+
 function backendAssetsAndOpenApi() {
   const swaggerUiDirectory = path.dirname(require.resolve('swagger-ui-dist'));
 
@@ -49,5 +63,5 @@ export default createRollupConfig({
   externals: ['@azure/functions-core', '@node-rs/xxhash', 'pg-native'],
   outputs: [{ file: 'dist/index.mjs', format: 'es', intro: requireIntro }],
   declarations: false,
-  plugins: [backendAssetsAndOpenApi()],
+  plugins: [watchWorkspaceLibraries(['@herrromich/az-functions']), backendAssetsAndOpenApi()],
 });

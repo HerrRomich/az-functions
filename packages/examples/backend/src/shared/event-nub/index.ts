@@ -10,7 +10,7 @@ export { EventHubService } from './event-hub.service';
 
 export const EventHubModule = new ContainerModule(options => {
   options.bind(EVENT_HUB_CLIENT).toDynamicValue(context => {
-    const eventHubNamespace = context.get(APP_CONFIG).eventHubNamespace;
+    const eventHubNamespace = context.get(APP_CONFIG).eventHubNamespaceFullyQualified;
     const credential = new DefaultAzureCredential();
 
     return new EventHubProducerClient(eventHubNamespace, EVENT_HUB_NAME, credential);

@@ -1,6 +1,7 @@
 import { EventHubProducerClient } from '@azure/event-hubs';
+import { TruckTelemetry } from '@fleet-sight/shared/model';
 import { inject, injectable } from 'inversify';
-import { EVENT_HUB_CLIENT, TruckTelemetry } from './event-hub-model';
+import { EVENT_HUB_CLIENT } from './event-hub-model';
 
 @injectable()
 export class EventHubService {
@@ -8,20 +9,9 @@ export class EventHubService {
 
   async sendMessage(message: TruckTelemetry): Promise<void> {
     const batch = await this.eventHubClient.createBatch();
-    batch.tryAdd({ body: message });
-    batch.tryAdd({ body: message });
-    batch.tryAdd({ body: message });
-    batch.tryAdd({ body: message });
-    batch.tryAdd({ body: message });
-    batch.tryAdd({ body: message });
-    batch.tryAdd({ body: message });
-    batch.tryAdd({ body: message });
-    batch.tryAdd({ body: message });
-    batch.tryAdd({ body: 'message' });
-    batch.tryAdd({ body: message });
-    batch.tryAdd({ body: message });
-    batch.tryAdd({ body: message });
-    batch.tryAdd({ body: message });
+    batch.tryAdd({ body: message, properties: { type: 'TruckTelemetry' } });
+    batch.tryAdd({ body: message, properties: { type: 'TruckTelemetry' } });
+    batch.tryAdd({ body: message, properties: { type: 'TruckTelemetry' } });
     await this.eventHubClient.sendBatch(batch);
   }
 }

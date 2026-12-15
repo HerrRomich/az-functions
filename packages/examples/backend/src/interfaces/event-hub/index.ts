@@ -1,3 +1,3 @@
-import { TruckTelemetryHandler } from './truck-telemetry';
+import { TruckTelemetryEventHubHandler } from './truck-telemetry';
 
-export const EventHubHandlers = [TruckTelemetryHandler];
+export const EventHubHandlers = [TruckTelemetryEventHubHandler];

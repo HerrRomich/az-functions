@@ -8,3 +8,5 @@ export const HOME_COORD: Point = {
 export const HOME_ADDRESS = 'Biechlhof 2, 85258 Weichs';
 
 export const LICENCE_PLATE_PREFIX = 'BHF-';
+
+export * from './truc-telemetry.model';

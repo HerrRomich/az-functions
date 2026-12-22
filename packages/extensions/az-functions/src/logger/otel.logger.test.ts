@@ -58,6 +58,40 @@ describe('OtelLogger', () => {
     mockLoggerProvider.getLogger.calledWith('default').mockReturnValue(mockLogger);
   });
 
+  describe('flush', () => {
+    it('should flush without shutting down and not throw on failure', async () => {
+      const consoleError = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+      await subject.flush();
+      mockLoggerProvider.forceFlush.mockRejectedValue(new Error('x'));
+      await expect(subject.flush()).resolves.toBeUndefined();
+
+      expect(mockLoggerProvider.shutdown).not.toHaveBeenCalled();
+      consoleError.mockRestore();
+    });
+  });
+
+  describe('shutdown', () => {
+    it('should flush and then shut down the provider only once', async () => {
+      await subject.shutdown();
+      await subject.shutdown();
+
+      expect(mockLoggerProvider.forceFlush).toHaveBeenCalledTimes(1);
+      expect(mockLoggerProvider.shutdown).toHaveBeenCalledTimes(1);
+      expect(mockLoggerProvider.forceFlush.mock.invocationCallOrder[0]).toBeLessThan(
+        mockLoggerProvider.shutdown.mock.invocationCallOrder[0]!,
+      );
+    });
+
+    it('should not throw when flushing fails', async () => {
+      const consoleError = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+      mockLoggerProvider.forceFlush.mockRejectedValue(new Error('flush failed'));
+
+      await expect(subject.shutdown()).resolves.toBeUndefined();
+      expect(consoleError).toHaveBeenCalled();
+      consoleError.mockRestore();
+    });
+  });
+
   it('should log to the underlying LoggerProvider with invocationContext', () => {
     const mockContext = mock<Context>();
     vi.mocked(trace.setSpanContext).mockReturnValue(mockContext);

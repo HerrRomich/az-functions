@@ -584,6 +584,43 @@ describe('Logger utils', () => {
         });
       });
     });
+
+    describe('sanitizeMetadata robustness', () => {
+      it('should handle circular references in arrays, maps, sets and error causes', () => {
+        const arr: unknown[] = [];
+        arr.push(arr);
+        const map = new Map<string, unknown>();
+        map.set('self', map);
+        const set = new Set<unknown>();
+        set.add(set);
+        const error = new Error('e');
+        (error as { cause?: unknown }).cause = error;
+
+        const result = sanitizeMetadata({ arr, map, set, error }, { maxDepth: Number.MAX_VALUE });
+
+        expect(result.arr).toEqual(['[Circular]']);
+        expect(result.map).toEqual({ self: '[Circular]' });
+        expect(result.set).toEqual(['[Circular]']);
+        expect((result.error as { cause: unknown }).cause).toBe('[Circular]');
+      });
+
+      it('should handle objects without prototype', () => {
+        const obj = Object.create(null);
+        obj.a = 1;
+        expect(sanitizeMetadata({ obj })).toEqual({ obj: { a: 1 } });
+        expect(sanitizeMetadata({ obj: Object.create(null) })).toEqual({ obj: '[empty Object]' });
+      });
+
+      it('should summarize binary data', () => {
+        expect(sanitizeMetadata({ buf: Buffer.from('abc') })).toEqual({ buf: '[Buffer<3>]' });
+      });
+
+      it('should format response body size consistently', () => {
+        const response = new HttpResponse({ status: 200, headers: { 'content-length': '5' } });
+        const result = sanitizeMetadata({ response });
+        expect((result.response as { body: string }).body).toBe('[ResponseBody<5Byte>]');
+      });
+    });
   });
 
   describe('adjustContextLoggerMetadata', () => {

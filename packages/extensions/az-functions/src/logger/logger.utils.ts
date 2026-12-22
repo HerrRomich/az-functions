@@ -112,7 +112,7 @@ function sanitizeResponse(value: HttpResponse, depth: number, ctx: SanitizeConte
   return {
     status: value.status,
     headers,
-    ...(contentLength ? { body: `[ResponseBody<${contentLength}>Bytes]` } : {}),
+    ...(contentLength ? { body: `[ResponseBody<${contentLength}Byte>]` } : {}),
   };
 }
 
@@ -149,18 +149,13 @@ function sanitizeCollection(
 }
 
 function sanitizeObject(value: object, depth: number, ctx: SanitizeContext): AnyValue {
-  const objectName = value.constructor.name;
+  const objectName = value.constructor?.name ?? 'Object';
   if (depth > ctx.limits.maxDepth) return `[${objectName}]`;
   if (Object.keys(value).length === 0) return `[empty ${objectName}]`;
-  if (ctx.objectsStack.has(value)) return '[Circular]';
-
-  ctx.objectsStack.add(value);
-  const entries = truncateEntries(
+  return truncateEntries(
     Object.entries(value).map(([k, v]) => [k, ctx.sanitize(v, depth + 1)] as const),
     ctx.limits.maxKeysCount,
   );
-  ctx.objectsStack.delete(value);
-  return entries;
 }
 
 function sanitizePrimitive(value: unknown, maxStringLength: number): AnyValue | typeof UNHANDLED {
@@ -201,6 +196,21 @@ export function sanitizeMetadata(metadata: unknown, options?: SanitizerOptions):
   };
 
   function sanitize(value: unknown, depth: number): AnyValue {
+    if (typeof value === 'object' && value !== null) {
+      if (ctx.objectsStack.has(value)) {
+        return '[Circular]';
+      }
+      ctx.objectsStack.add(value);
+      try {
+        return sanitizeValue(value, depth);
+      } finally {
+        ctx.objectsStack.delete(value);
+      }
+    }
+    return sanitizeValue(value, depth);
+  }
+
+  function sanitizeValue(value: unknown, depth: number): AnyValue {
     const primitive = sanitizePrimitive(value, ctx.limits.maxStringLength);
     if (primitive !== UNHANDLED) {
       return primitive;
@@ -214,6 +224,9 @@ export function sanitizeMetadata(metadata: unknown, options?: SanitizerOptions):
       return sanitize(zodCheckDef, depth + 1);
     }
 
+    if (value instanceof Uint8Array) {
+      return `[${value.constructor.name}<${value.length}>]`;
+    }
     if (Array.isArray(value) || value instanceof Map || value instanceof Set) {
       return sanitizeCollection(value, depth, ctx);
     }

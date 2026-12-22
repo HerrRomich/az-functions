@@ -39,7 +39,37 @@ const TraceParentRegex = /^\d{2}-([0-9a-z]+)-([0-9a-z]+)-\d{2}$/;
 
 @injectable()
 export class OtelLogger {
+  private shutdownPromise: Promise<void> | undefined;
+
   constructor(@inject(LOGGER_PROVIDER) private readonly loggerProvider: LoggerProvider) {}
+
+  /**
+   * Flushes buffered log records without shutting down the provider; never throws.
+   */
+  async flush(): Promise<void> {
+    try {
+      await this.loggerProvider.forceFlush();
+    } catch (error) {
+      console.error('Failed to flush OpenTelemetry logger', error);
+    }
+  }
+
+  /**
+   * Flushes buffered log records and shuts down the underlying provider. Safe to call multiple times; never throws.
+   */
+  shutdown(): Promise<void> {
+    this.shutdownPromise ??= this.flushAndShutdown();
+    return this.shutdownPromise;
+  }
+
+  private async flushAndShutdown(): Promise<void> {
+    try {
+      await this.loggerProvider.forceFlush();
+      await this.loggerProvider.shutdown();
+    } catch (error) {
+      console.error('Failed to flush and shut down OpenTelemetry logger', error);
+    }
+  }
 
   log(logInfo: PlatformLogInfo): void {
     const traceContextValues = this.decodeTraceContext(logInfo);
@@ -78,6 +108,7 @@ export class OtelLogger {
     const { level, loggerName, invocationId, traceContext, metadata } = logInfo;
     const severity = LOG_LEVEL_SEVERITY_MAP[level].severityText;
     return {
+      ...traceContext?.attributes,
       LogLevel: severity,
       Category: traceContext?.attributes?.Category,
       HostInstanceId: traceContext?.attributes?.HostInstanceId,
@@ -85,7 +116,6 @@ export class OtelLogger {
       InvocationId: invocationId,
       LoggerName: loggerName,
       ...(metadata !== undefined && Object.getOwnPropertyNames(metadata).length > 0 ? { Metadata: metadata } : {}),
-      ...traceContext?.attributes,
     };
   }
 }

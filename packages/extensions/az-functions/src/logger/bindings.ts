@@ -30,7 +30,7 @@ export function bindLoggerFactory(context: ResolutionContext): LoggerFactory {
   return (loggerName?: string): Logger => {
     let derivedLoggerName = loggerName;
     if (loggerName !== undefined) {
-      return logger.child({ loggerName });
+      return logger.child({ [LOGGER_NAME_META_KEY]: loggerName });
     }
     if (loggerNameProvider !== undefined) {
       const obj = {};

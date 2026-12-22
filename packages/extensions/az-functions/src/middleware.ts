@@ -4,6 +4,7 @@ import { LOGGER_FACTORY, SYSTEM_LOGGER_NAME_PREFIX } from 'logger';
 import { AzurePlatform, PlatformConfiguration } from 'platform';
 import { platformModeSchema } from 'shared';
 import { createContainers } from './framework.container';
+import { OtelLogger } from './logger/otel.logger';
 
 function registerOpenApi(frameworkContainer: Container, config: PlatformConfiguration) {
   const openApiRegistrationService = frameworkContainer.get(OpenApiRegistrationService);
@@ -25,11 +26,19 @@ export function startPlatform(config: PlatformConfiguration): Container {
   const { frameworkContainer, platformContainer } = createContainers(config.loggerConfiguration);
   const loggerFactory = frameworkContainer.get(LOGGER_FACTORY);
   const logger = loggerFactory(`${SYSTEM_LOGGER_NAME_PREFIX}.platform`);
+  const flushLogs = () => {
+    platformContainer
+      .get(OtelLogger, { optional: true })
+      ?.flush()
+      .catch(() => undefined);
+  };
   process.on('uncaughtException', error => {
     logger.error('Uncaught exception occurred', error);
+    flushLogs();
   });
   process.on('unhandledRejection', reason => {
     logger.error('Unhandled promise rejection occurred', { reason });
+    flushLogs();
   });
   logger.info(`Starting platform in mode: ${platformMode}`);
   try {

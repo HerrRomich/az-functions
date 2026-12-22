@@ -5,6 +5,7 @@ import { Container } from 'inversify';
 import { Logger } from 'logger';
 import type { MockedFunction } from 'vitest';
 import { mock, MockProxy } from 'vitest-mock-extended';
+import { OtelLogger } from '../logger/otel.logger';
 import { AzurePlatform } from './azure-platform';
 import { RegisterTriggerHandlerFactory } from './register-trigger-handler.factory';
 import { STARTUP_SERVICE } from './startup.service';
@@ -40,6 +41,25 @@ describe('test AzureContainer', () => {
 
       expect(mockRegisterHandler).toHaveBeenNthCalledWith(1, TestClass1);
       expect(mockRegisterHandler).toHaveBeenNthCalledWith(2, TestClass2);
+    });
+
+    it('should register termination hook that shuts down otel logger', async () => {
+      const mockOtelLogger = { shutdown: vi.fn().mockResolvedValue(undefined) };
+      mockPlatformContainer.get
+        .calledWith(OtelLogger, expect.objectContaining({ optional: true }))
+        .mockReturnValue(mockOtelLogger);
+
+      subject.start([]);
+
+      const terminateFunc = vi.mocked(app.hook.appTerminate).mock.calls[0]![0];
+      await terminateFunc(mock());
+      expect(mockOtelLogger.shutdown).toHaveBeenCalled();
+    });
+
+    it('should not register termination hook without otel logger', () => {
+      subject.start([]);
+
+      expect(app.hook.appTerminate).not.toHaveBeenCalled();
     });
 
     it('should register startup service if available', async () => {

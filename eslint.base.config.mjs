@@ -26,7 +26,7 @@ export const javascriptConfig = [
 
 export function getTypeScriptPathsRules(rootName) {
   const tsConfig = rootName ? loadConfig(rootName) : undefined;
-  const paths = Object.keys(tsConfig.paths ?? {}).map(path => path.replace(/\/\*$/, ''));
+  const paths = [...new Set(Object.keys(tsConfig?.paths ?? {}).map(path => path.replace(/\/\*$/, '')))];
   return {
     'prettier/prettier': 'error',
     'block-scoped-var': 'error',
@@ -73,7 +73,7 @@ export function getTypescriptConfig(rootName, tsConfigName = 'tsconfig.json', ts
       },
       languageOptions: {
         parserOptions: {
-          rootName,
+          tsconfigRootDir: rootName,
           project: fullConfigName,
         },
       },
@@ -86,7 +86,7 @@ export function getTypescriptConfig(rootName, tsConfigName = 'tsconfig.json', ts
       },
       languageOptions: {
         parserOptions: {
-          rootName,
+          tsconfigRootDir: rootName,
           project: fullTestConfigName,
         },
       },
@@ -103,7 +103,7 @@ export function getTypescriptConfig(rootName, tsConfigName = 'tsconfig.json', ts
 }
 
 export const jsonConfig = {
-  files: ['*.json'],
+  files: ['**/*.json'],
   languageOptions: {
     parser: jsoncParser,
   },
@@ -123,7 +123,7 @@ export const jsonConfig = {
 
 export function provideBaseConfig() {
   const sonarConfigRecommended = {
-    ignores: ['*.json', '**/*.html'],
+    ignores: ['**/*.json', '**/*.html'],
     ...eslintPluginSonar.configs.recommended,
   };
   return [

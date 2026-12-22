@@ -9,13 +9,13 @@ import { IFleetSightDatabase } from '../database';
 import { initPersistence } from './init';
 
 type PoolProvider = () => Pool;
-export const PG_POOL_PROVIDER = serviceIdentifier<PoolProvider>('PG_POOL_PROVIDER');
+export const PG_POOL_PROVIDER = serviceIdentifier<PoolProvider>('FleetSight.PoolProvider');
 
 type DialectFactory = () => Dialect;
-export const KYSELY_DIALECT_FACTORY = serviceIdentifier<DialectFactory>('KYSELY_DIALECT');
+export const KYSELY_DIALECT_FACTORY = serviceIdentifier<DialectFactory>('FleetSight.DialectFactory');
 
 export type DbFactory = () => Kysely<IFleetSightDatabase>;
-export const DB_FACTORY = serviceIdentifier<DbFactory>('DB_FACTORY');
+export const DB_FACTORY = serviceIdentifier<DbFactory>('FleetSight.DbFactory');
 
 export const PERSISTENCE_KYSELY_LOGGER_NAME = `${LOGGER_NAME_PREFIX}.shared.persistence.kysely`;
 export class FleetSightDatasource extends DataSource<IFleetSightDatabase> {}

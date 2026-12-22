@@ -1,4 +1,4 @@
-import { javascriptConfig, provideBaseConfig } from './eslint.base.config.mjs';
+import { provideBaseConfig } from './eslint.base.config.mjs';
 
-const config = [...javascriptConfig, ...provideBaseConfig()];
+const config = provideBaseConfig();
 export default config;

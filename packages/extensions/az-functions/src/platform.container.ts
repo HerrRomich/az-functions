@@ -1,8 +1,8 @@
 import {
-  BasePlatformContextManager,
+  AsyncLocalStoragePlatformContextManager,
+  DefaultPlatformContextProvider,
   PLATFORM_CONTEXT_MANAGER,
   PLATFORM_CONTEXT_PROVIDER,
-  PlatformExecutionContextProvider,
 } from 'context';
 import { Container } from 'inversify';
 import { LoggerConfiguration, provideLoggerModule } from 'logger';
@@ -12,10 +12,10 @@ export function providePlatformContainer(loggerConfiguration: LoggerConfiguratio
   const platformContainer = new Container({
     defaultScope: 'Singleton',
   });
-  platformContainer.bind(PLATFORM_CONTEXT_MANAGER).to(BasePlatformContextManager);
+  platformContainer.bind(PLATFORM_CONTEXT_MANAGER).to(AsyncLocalStoragePlatformContextManager);
   platformContainer.loadSync(provideLoggerModule(loggerConfiguration));
   platformContainer.get(PLATFORM_CONTEXT_MANAGER);
   platformContainer.bind(SecurityContext).toSelf();
-  platformContainer.bind(PLATFORM_CONTEXT_PROVIDER).to(PlatformExecutionContextProvider);
+  platformContainer.bind(PLATFORM_CONTEXT_PROVIDER).to(DefaultPlatformContextProvider);
   return platformContainer;
 }

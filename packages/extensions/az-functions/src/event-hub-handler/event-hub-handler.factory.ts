@@ -32,7 +32,7 @@ export class EventHubHandlerFactory {
     const contextManager = this.platformContainer.get(PLATFORM_CONTEXT_MANAGER);
     const contextProvider = this.platformContainer.get(PLATFORM_CONTEXT_PROVIDER);
     return async (messages: unknown, invocationContext: InvocationContext): Promise<void> => {
-      return contextManager.runWith(contextProvider.providePlatformContext(invocationContext), async () => {
+      return contextManager.runWith(contextProvider.provide(invocationContext), async () => {
         adjustContextLoggerMetadata(contextManager, {
           error: {
             registrationData,

@@ -1,22 +1,22 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { mock, MockProxy } from 'vitest-mock-extended';
-import { BasePlatformContextManager } from './platform-context.manager';
-import { PlatformContext } from './platform-context.model';
+import { PlatformContext } from './platform-context';
+import { AsyncLocalStoragePlatformContextManager } from './platform-context.manager';
 
 vi.mock('node:async_hooks', () => ({
   AsyncLocalStorage: vi.fn(),
 }));
 
-describe('BasePlatformContextManager', () => {
+describe('AsyncLocalStoragePlatformContextManager', () => {
   let mockStorage: MockProxy<AsyncLocalStorage<any>>;
-  let subject: BasePlatformContextManager;
+  let subject: AsyncLocalStoragePlatformContextManager;
 
   beforeEach(() => {
     mockStorage = mock<AsyncLocalStorage<any>>();
     vi.mocked(AsyncLocalStorage).mockImplementation(function () {
       return mockStorage;
     });
-    subject = new BasePlatformContextManager();
+    subject = new AsyncLocalStoragePlatformContextManager();
   });
 
   it('should run callback with provided platform invocationContext and return its result', () => {

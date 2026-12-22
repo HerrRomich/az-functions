@@ -1,6 +1,6 @@
-import { createPlatformContextValueKey } from './platform-context.model';
+import { createPlatformContextValueKey } from './platform-context';
 
-describe('platform-InvocationCtx.model', () => {
+describe('platform-context', () => {
   describe('createPlatformContextValueKey', () => {
     it('should create a unique key for the given name', () => {
       const key1 = createPlatformContextValueKey('Test key 1');

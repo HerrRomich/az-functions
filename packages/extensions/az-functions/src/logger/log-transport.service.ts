@@ -1,5 +1,5 @@
 import { InvocationContext } from '@azure/functions';
-import { ORIGINAL_INVOCATION_CONTEXT_VALUE_KEY, PLATFORM_CONTEXT_MANAGER, PlatformContextManager } from 'context';
+import { ORIGINAL_INVOCATION_CONTEXT_KEY, PLATFORM_CONTEXT_MANAGER, PlatformContextManager } from 'context';
 import { inject, injectable, optional } from 'inversify';
 import Transport from 'winston-transport';
 import { LogLevelService } from './log-level.service';
@@ -101,7 +101,7 @@ export class AzFunctionsTransport extends Transport {
       this.logger.log(platformLogInfo);
     } else {
       const fallbackLogger: InvocationContextLogger =
-        platformContext?.getValue<InvocationContext>(ORIGINAL_INVOCATION_CONTEXT_VALUE_KEY) ?? console;
+        platformContext?.getValue<InvocationContext>(ORIGINAL_INVOCATION_CONTEXT_KEY) ?? console;
       const logMethod = LOG_METHOD_MAP[info.level];
       if (platformLogInfo.metadata !== undefined) {
         fallbackLogger[logMethod](platformLogInfo.message, platformLogInfo.metadata);

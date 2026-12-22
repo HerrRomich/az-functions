@@ -2,20 +2,20 @@ import { InvocationContext } from '@azure/functions';
 import { getPartialFixture } from 'test-utilities';
 import { mock, MockProxy } from 'vitest-mock-extended';
 import * as winston from 'winston';
-import { WrappedInvocationContext } from './wrapped-invocation-context';
+import { LoggingInvocationContext } from './logging-invocation-context';
 
-describe('WrappedInvocationContext', () => {
+describe('LoggingInvocationContext', () => {
   const testParentInvocationContext = getPartialFixture<InvocationContext>({
     invocationId: 'test-invocation-id',
     functionName: 'test-function-name',
   });
 
-  let subject: WrappedInvocationContext;
+  let subject: LoggingInvocationContext;
   let mockLogger: MockProxy<winston.Logger>;
 
   beforeEach(() => {
     mockLogger = mock<winston.Logger>();
-    subject = new WrappedInvocationContext(testParentInvocationContext, mockLogger);
+    subject = new LoggingInvocationContext(testParentInvocationContext, mockLogger);
   });
 
   it('should have same properties as parent invocation InvocationCtx', () => {

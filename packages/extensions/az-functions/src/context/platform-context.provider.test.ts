@@ -1,25 +1,25 @@
 import { InvocationContext } from '@azure/functions';
 import { mock, MockProxy } from 'vitest-mock-extended';
 import * as winston from 'winston';
-import { PlatformExecutionContextProvider } from './platform-context.provider';
-import { PlatformExecutionContext } from './platform.execution.context';
+import { DefaultPlatformContext } from './default-platform-context';
+import { DefaultPlatformContextProvider } from './platform-context.provider';
 
-vi.mock('./platform.execution.context');
+vi.mock('./default-platform-context');
 
 describe('PlatformContextProvider', () => {
   let mockLogger: MockProxy<winston.Logger>;
-  let subject: PlatformExecutionContextProvider;
+  let subject: DefaultPlatformContextProvider;
 
   beforeEach(() => {
     mockLogger = mock<winston.Logger>();
-    subject = new PlatformExecutionContextProvider(mockLogger);
+    subject = new DefaultPlatformContextProvider(mockLogger);
   });
 
-  it('should create a PlatformExecutionContext with the provided invocation invocationContext and logger', () => {
+  it('should create a DefaultPlatformContext with the provided invocation invocationContext and logger', () => {
     const mockInvocationContext = mock<InvocationContext>();
 
-    subject.providePlatformContext(mockInvocationContext);
+    subject.provide(mockInvocationContext);
 
-    expect(PlatformExecutionContext).toHaveBeenCalledWith(mockInvocationContext, mockLogger);
+    expect(DefaultPlatformContext).toHaveBeenCalledWith(mockInvocationContext, mockLogger);
   });
 });

@@ -9,7 +9,7 @@ import { PLATFORM_CONTAINER } from 'shared';
 import { BaseHttpTriggerError } from './http-controller.model';
 import { HttpHandlerSupportFactory, HttpRequestProcessorInput } from './http-handler-support.factory';
 import { HttpOperationRegistration } from './http-operations-registration.service';
-import { AuthenticatorProvider } from './security/authenticator.provider';
+import { AuthenticatorProvider } from './security/index';
 
 export type RequestHandler = (request: HttpRequest, context: InvocationContext) => Promise<HttpResponseInit>;
 
@@ -38,7 +38,7 @@ export class HttpHandlerFactory {
     const authenticator = this.authenticationProvider.provideAuthenticator(operationRegistration);
     return async (request: HttpRequest, invocationContext: InvocationContext): Promise<HttpResponseInit> => {
       return await contextManager.runWith(
-        contextProvider.providePlatformContext(invocationContext),
+        contextProvider.provide(invocationContext),
         async (): Promise<HttpResponseInit> => {
           return await this.extracted(
             { contextManager, operationRegistration, authenticator, argsProvider, responseProcessor },

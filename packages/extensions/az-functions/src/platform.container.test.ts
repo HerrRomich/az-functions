@@ -1,8 +1,8 @@
 import {
-  BasePlatformContextManager,
+  AsyncLocalStoragePlatformContextManager,
+  DefaultPlatformContextProvider,
   PLATFORM_CONTEXT_MANAGER,
   PLATFORM_CONTEXT_PROVIDER,
-  PlatformExecutionContextProvider,
 } from 'context';
 import { BindInWhenOnFluentSyntax, BindToFluentSyntax, Container, ContainerModule } from 'inversify';
 import { LoggerConfiguration, provideLoggerModule } from 'logger';
@@ -47,11 +47,11 @@ describe('providePlatformContainer', () => {
     expect(Container).toHaveBeenCalledWith({ defaultScope: 'Singleton' });
   });
 
-  it('should bind PLATFORM_CONTEXT_MANAGER to BasePlatformContextManager', () => {
+  it('should bind PLATFORM_CONTEXT_MANAGER to AsyncLocalStoragePlatformContextManager', () => {
     providePlatformContainer(undefined);
 
     expect(mockContainer.bind).toHaveBeenCalledWith(PLATFORM_CONTEXT_MANAGER);
-    expect(mockFluentSyntax.to).toHaveBeenCalledWith(BasePlatformContextManager);
+    expect(mockFluentSyntax.to).toHaveBeenCalledWith(AsyncLocalStoragePlatformContextManager);
   });
 
   it('should load logger module with provided configuration', () => {
@@ -83,11 +83,11 @@ describe('providePlatformContainer', () => {
     expect(mockFluentSyntax.toSelf).toHaveBeenCalled();
   });
 
-  it('should bind PLATFORM_CONTEXT_PROVIDER to PlatformExecutionContextProvider', () => {
+  it('should bind PLATFORM_CONTEXT_PROVIDER to DefaultPlatformContextProvider', () => {
     providePlatformContainer(undefined);
 
     expect(mockContainer.bind).toHaveBeenCalledWith(PLATFORM_CONTEXT_PROVIDER);
-    expect(mockFluentSyntax.to).toHaveBeenCalledWith(PlatformExecutionContextProvider);
+    expect(mockFluentSyntax.to).toHaveBeenCalledWith(DefaultPlatformContextProvider);
   });
 
   it('should return the platform container', () => {

@@ -12,7 +12,7 @@ const LOG_LEVEL_MAP: Record<FunctionsLoglevel, LogLevel> = {
   none: 'info',
 };
 
-export class WrappedInvocationContext extends InvocationContext {
+export class LoggingInvocationContext extends InvocationContext {
   constructor(parentInvocationContext: InvocationContext, logger: winston.Logger) {
     super({
       ...parentInvocationContext,

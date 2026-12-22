@@ -118,7 +118,7 @@ describe('HttpHandlerFactory', () => {
         invocationContext: mockContext,
       });
       mockContextManager.active.mockReturnValue(mockPlatformContext);
-      mockContextProvider.providePlatformContext.mockReturnValue(mockPlatformContext);
+      mockContextProvider.provide.mockReturnValue(mockPlatformContext);
       mockArgsProvider.mockResolvedValue(['arg1', 'arg2']);
 
       mockAuthenticator.mockResolvedValue(testAuthContext);

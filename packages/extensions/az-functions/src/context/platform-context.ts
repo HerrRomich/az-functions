@@ -1,11 +1,4 @@
 import { InvocationContext } from '@azure/functions';
-import { AzFunctionsRuntimeError, serviceIdentifier } from 'shared';
-
-/**
- * Error class representing errors related to the platform context in Azure Functions.
- * This class extends the AzFunctionsRuntimeError and can be used to throw errors specific to platform context operations.
- */
-export class PlatformContextError extends AzFunctionsRuntimeError {}
 
 /**
  * Type representing a unique key for storing and retrieving values in the PlatformContext.
@@ -48,7 +41,7 @@ export function createPlatformContextValueKey<T>(key: string): PlatformContextVa
  * - `getValue(key)`: Retrieves a value associated with the specified key from the context.
  * - `setValue(key, value)`: Sets a value associated with the specified key in the context.
  * - `deleteValue(key)`: Deletes a value associated with the specified key from the context.
- * - `clone()`: Creates a deep copy of the current PlatformContext, preserving its values and invocation context.
+ * - `clone()`: Creates a new PlatformContext for the same invocation with a shallow copy of the stored values.
  */
 export interface PlatformContext {
   readonly invocationContext: InvocationContext;
@@ -58,24 +51,6 @@ export interface PlatformContext {
   clone(): PlatformContext;
 }
 
-/**
- * A unique identifier for the PlatformContextProvider service.
- * This identifier can be used for dependency injection and service resolution.
- */
-export const PLATFORM_CONTEXT_PROVIDER = serviceIdentifier<PlatformContextProvider>(
-  'AzFunctions.Platform.ContextProvider',
-);
-
-/**
- * Interface representing a provider for PlatformContext instances.
- * The provider is responsible for creating and providing PlatformContext instances based on the given InvocationContext.
- *
- * - `providePlatformContext(invocationContext)`: Creates and returns a PlatformContext instance for the provided InvocationContext.
- */
-export interface PlatformContextProvider {
-  providePlatformContext(invocationContext: InvocationContext): PlatformContext;
-}
-
-export const ORIGINAL_INVOCATION_CONTEXT_VALUE_KEY = createPlatformContextValueKey<InvocationContext>(
+export const ORIGINAL_INVOCATION_CONTEXT_KEY = createPlatformContextValueKey<InvocationContext>(
   'AzFunctions.Platform.OriginalInvocationContext',
 );

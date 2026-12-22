@@ -1,25 +1,21 @@
 import { InvocationContext } from '@azure/functions';
 import { mock, MockProxy } from 'vitest-mock-extended';
 import * as winston from 'winston';
-import {
-  createPlatformContextValueKey,
-  ORIGINAL_INVOCATION_CONTEXT_VALUE_KEY,
-  PlatformContextError,
-} from './platform-context.model';
-import { PlatformExecutionContext } from './platform.execution.context';
-import { WrappedInvocationContext } from './wrapped-invocation-context';
+import { DefaultPlatformContext } from './default-platform-context';
+import { LoggingInvocationContext } from './logging-invocation-context';
+import { createPlatformContextValueKey, ORIGINAL_INVOCATION_CONTEXT_KEY } from './platform-context';
 
-vi.mock('./wrapped-invocation-context', () => ({
-  WrappedInvocationContext: vi.fn(),
+vi.mock('./logging-invocation-context', () => ({
+  LoggingInvocationContext: vi.fn(),
 }));
 
-describe('PlatformExecutionContext', () => {
+describe('DefaultPlatformContext', () => {
   const TEST_VALUE_KEY = createPlatformContextValueKey<string>('Test Value Key');
 
   let mockLogger: MockProxy<winston.Logger>;
   let mockChildLogger: MockProxy<winston.Logger>;
   let mockInvocationContext: MockProxy<InvocationContext>;
-  const mockWrappedContextConstructor = vi.mocked(WrappedInvocationContext);
+  const mockWrappedContextConstructor = vi.mocked(LoggingInvocationContext);
 
   beforeEach(() => {
     mockLogger = mock<winston.Logger>();
@@ -27,45 +23,42 @@ describe('PlatformExecutionContext', () => {
     mockLogger.child.mockReturnValue(mockChildLogger);
     mockInvocationContext = mock<InvocationContext>();
     mockWrappedContextConstructor.mockImplementation(function () {
-      return mock<WrappedInvocationContext>();
+      return mock<LoggingInvocationContext>();
     });
   });
 
-  it('should create a PlatformExecutionContext with the provided invocation invocationContext and logger', () => {
-    const context = new PlatformExecutionContext(mockInvocationContext, mockLogger);
+  it('should create a DefaultPlatformContext with the provided invocation invocationContext and logger', () => {
+    const context = new DefaultPlatformContext(mockInvocationContext, mockLogger);
 
-    expect(context.getValue(ORIGINAL_INVOCATION_CONTEXT_VALUE_KEY)).toBe(mockInvocationContext);
+    expect(context.getValue(ORIGINAL_INVOCATION_CONTEXT_KEY)).toBe(mockInvocationContext);
     expect(context.invocationContext).toBe(mockWrappedContextConstructor.mock.results[0]!.value);
     expect(mockWrappedContextConstructor).toHaveBeenCalledWith(mockInvocationContext, mockChildLogger);
   });
 
   describe('methods', () => {
-    let subject: PlatformExecutionContext;
+    let subject: DefaultPlatformContext;
     beforeEach(() => {
-      subject = new PlatformExecutionContext(mockInvocationContext, mockLogger);
+      subject = new DefaultPlatformContext(mockInvocationContext, mockLogger);
       mockWrappedContextConstructor.mockClear();
     });
 
     describe('clone', () => {
-      it('should clone the PlatformExecutionContext and preserve its values', () => {
-        const mockGreatChildLogger = mock<winston.Logger>();
-        mockChildLogger.child.mockReturnValue(mockGreatChildLogger);
-
+      it('should clone the DefaultPlatformContext and preserve its values', () => {
         const clonedContext = subject.clone();
 
         expect(clonedContext).not.toBe(subject);
-        expect(clonedContext.getValue(ORIGINAL_INVOCATION_CONTEXT_VALUE_KEY)).toBe(mockInvocationContext);
+        expect(clonedContext.getValue(ORIGINAL_INVOCATION_CONTEXT_KEY)).toBe(mockInvocationContext);
         expect(clonedContext.invocationContext).toBe(mockWrappedContextConstructor.mock.results[0]!.value);
-        expect(mockWrappedContextConstructor).toHaveBeenCalledWith(mockInvocationContext, mockGreatChildLogger);
+        expect(mockWrappedContextConstructor).toHaveBeenCalledWith(mockInvocationContext, mockChildLogger);
       });
 
-      it('should fail if the original invocation invocationContext is missing', () => {
-        subject.deleteValue(ORIGINAL_INVOCATION_CONTEXT_VALUE_KEY);
+      it('should still clone when the original invocation context key was deleted', () => {
+        subject.deleteValue(ORIGINAL_INVOCATION_CONTEXT_KEY);
 
-        expect(() => subject.clone()).toThrowWithMessage(
-          PlatformContextError,
-          'Original invocation context is missing',
-        );
+        const clonedContext = subject.clone();
+
+        expect(clonedContext.getValue(ORIGINAL_INVOCATION_CONTEXT_KEY)).toBe(mockInvocationContext);
+        expect(mockWrappedContextConstructor).toHaveBeenCalledWith(mockInvocationContext, mockChildLogger);
       });
     });
 

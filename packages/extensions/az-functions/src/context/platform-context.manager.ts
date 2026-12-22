@@ -1,13 +1,13 @@
 import { injectable } from 'inversify';
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { serviceIdentifier } from 'shared';
-import { PlatformContext } from './platform-context.model';
+import { PlatformContext } from './platform-context';
 
 /**
  * A unique identifier for the PlatformContextManager service.
  * This identifier can be used for dependency injection and service resolution.
  */
-export const PLATFORM_CONTEXT_MANAGER = serviceIdentifier<PlatformContextManager>('AzFunction.ContextManager');
+export const PLATFORM_CONTEXT_MANAGER = serviceIdentifier<PlatformContextManager>('AzFunctions.PlatformContextManager');
 
 /**
  * Interface representing a manager for PlatformContext instances.
@@ -23,7 +23,7 @@ export interface PlatformContextManager {
 }
 
 @injectable()
-export class BasePlatformContextManager implements PlatformContextManager {
+export class AsyncLocalStoragePlatformContextManager implements PlatformContextManager {
   private readonly storage = new AsyncLocalStorage<PlatformContext>();
 
   runWith<T>(platformContext: PlatformContext, callback: () => T): T {

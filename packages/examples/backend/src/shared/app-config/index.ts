@@ -32,15 +32,16 @@ export const AppConfigModule = new ContainerModule(({ bind }) => {
     if (!processEnvData.success) {
       throw new ConfigError(`Invalid environment configuration: ${processEnvData.error.message}`);
     }
+    const envData = processEnvData.data;
     return {
       persistence: {
-        connectionString: processEnvData.data.PersistenceConnectionString,
-        secureConnection: processEnvData.data.PersistenceSecureConnection,
-        schema: processEnvData.data.PersistenceSchema,
+        connectionString: envData.PersistenceConnectionString,
+        secureConnection: envData.PersistenceSecureConnection,
+        schema: envData.PersistenceSchema,
       },
-      eventHubNamespace: processEnvData.data.EventHubConnection__fullyQualifiedNamespace,
-      apiClientId: processEnvData.data.ApiClientId,
-      tenantId: processEnvData.data.TenantId,
+      eventHubNamespace: envData.EventHubConnection__fullyQualifiedNamespace,
+      apiClientId: envData.ApiClientId,
+      tenantId: envData.TenantId,
     };
   });
 });

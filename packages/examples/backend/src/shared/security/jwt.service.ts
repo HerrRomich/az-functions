@@ -7,17 +7,13 @@ import { APP_CONFIG, AppConfig } from '../app-config';
 @injectable()
 export class JwtService {
   private readonly client: JwksClient;
-  private readonly tenantId: string;
-  private readonly apiClientId: string;
 
   constructor(
     @inject(APP_CONFIG)
-    appConfig: AppConfig,
+    private readonly appConfig: AppConfig,
   ) {
-    this.tenantId = appConfig.tenantId;
-    this.apiClientId = appConfig.apiClientId;
     this.client = new JwksClient({
-      jwksUri: `https://login.microsoftonline.com/${this.tenantId}/discovery/v2.0/keys`,
+      jwksUri: `https://login.microsoftonline.com/${this.appConfig.tenantId}/discovery/v2.0/keys`,
     });
   }
 
@@ -35,8 +31,8 @@ export class JwtService {
         token,
         this.getKey.bind(this),
         {
-          audience: `api://${this.apiClientId}`,
-          issuer: `https://sts.windows.net/${this.tenantId}/`,
+          audience: `api://${this.appConfig.apiClientId}`,
+          issuer: `https://sts.windows.net/${this.appConfig.tenantId}/`,
           algorithms: ['RS256'],
         },
         (err, decoded) => {

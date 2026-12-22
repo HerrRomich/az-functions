@@ -2,8 +2,8 @@ import { Container } from 'inversify';
 import { z } from 'zod';
 import { serviceIdentifier } from './ioc-container.utils';
 
-export const BASE_DIR = serviceIdentifier<string>('Base Directory for Azure Functions');
-export const PLATFORM_CONTAINER = serviceIdentifier<Container>('Platform Container');
+export const BASE_DIR = serviceIdentifier<string>('AzFunctions.BaseDir');
+export const PLATFORM_CONTAINER = serviceIdentifier<Container>('AzFunctions.PlatformContainer');
 
 export const FUNCTION_HANDLER_METADATA = Symbol.for('AzFunctions.Metadata.Handler');
 
@@ -61,7 +61,7 @@ export interface TriggerHandlerClassMetadata {
 }
 
 export const TRIGGER_HANDLER_REGISTRATION_SERVICE = serviceIdentifier<TriggerHandlerRegistrationService>(
-  'AzFunctions.TriggerHandler.RegistrationService',
+  'AzFunctions.TriggerHandlerRegistrationService',
 );
 
 export interface TriggerHandlerRegistrationService {

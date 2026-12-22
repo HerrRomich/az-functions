@@ -3,6 +3,7 @@ import { SwaggerHandlingService } from 'http-controller';
 import { Container, inject, injectable } from 'inversify';
 import { LOGGER_FACTORY, LoggerFactory } from 'logger';
 import { PLATFORM_CONTAINER, TriggerHandlerClass } from 'shared';
+import { OtelLogger } from '../logger/otel.logger';
 import { REGISTER_TRIGGER_HANDLER_FACTORY, RegisterTriggerHandlerFactory } from './register-trigger-handler.factory';
 import { STARTUP_SERVICE } from './startup.service';
 
@@ -22,6 +23,7 @@ export class AzurePlatform {
   start(triggerHandlerClasses: TriggerHandlerClass[]) {
     this.logger.info('Starting Azure platform');
     this.registerStartupService();
+    this.registerTerminationHook();
     this.registerSwaggerUi();
     triggerHandlerClasses.forEach(azureFunctionType => {
       this.registerHandler(azureFunctionType);
@@ -40,6 +42,18 @@ export class AzurePlatform {
     } else {
       this.logger.info('No startup service found');
     }
+  }
+
+  private registerTerminationHook(): void {
+    const otelLogger = this.platformContainer.get(OtelLogger, { optional: true });
+    if (otelLogger === undefined) {
+      return;
+    }
+    app.hook.appTerminate(async () => {
+      this.logger.info('Shutting down Azure platform');
+      await otelLogger.shutdown();
+    });
+    this.logger.info('Termination hook registered');
   }
 
   private registerSwaggerUi() {

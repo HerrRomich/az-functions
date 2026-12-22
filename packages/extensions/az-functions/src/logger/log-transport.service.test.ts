@@ -386,6 +386,23 @@ describe('AzFunctionsTransport', () => {
       });
     });
 
+    it('should not leak log metadata into the context logger metadata', () => {
+      const contextMetadata = { infoExtraKey1: 'infoExtraValue1' };
+      mockPlatformContextManager.active.mockReturnValue(
+        getPartialFixture<PlatformContext>({
+          invocationContext: { functionName: 'fn', invocationId: 'id' },
+          getValue: mockFn().calledWith(CONTEXT_LOGGER_METADATA).mockReturnValue({ info: contextMetadata }),
+        }),
+      );
+
+      subject.log(
+        { level: 'info', message: 'Message', metadata: { timestamp: testTimestamp, loggerName: 'l', stack: 's' } },
+        mockNext,
+      );
+
+      expect(contextMetadata).toEqual({ infoExtraKey1: 'infoExtraValue1' });
+    });
+
     it('should not log if below available log level', () => {
       mockLogLevelService.getLogLevel.mockReturnValue('error');
 

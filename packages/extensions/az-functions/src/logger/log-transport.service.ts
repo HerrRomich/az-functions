@@ -18,7 +18,7 @@ import { sanitizeMetadata } from './logger.utils';
 import { OtelLogger } from './otel.logger';
 
 function isLogLevel(level: string): level is LogLevel {
-  return level in LOG_LEVELS;
+  return Object.hasOwn(LOG_LEVELS, level);
 }
 export type InvocationContextLogger = Pick<InvocationContext, 'log' | 'trace' | 'debug' | 'info' | 'warn' | 'error'>;
 
@@ -117,8 +117,7 @@ export class AzFunctionsTransport extends Transport {
       message,
       metadata: { timestamp, loggerName, ...rest },
     } = logInfo;
-    const metadata = this.getContextMetadata(level);
-    Object.assign(metadata, rest);
+    const metadata = { ...this.getContextMetadata(level), ...rest };
     const extension =
       Object.keys(metadata).length > 0
         ? { metadata: sanitizeMetadata(metadata, this.sanitizerOptions[logInfo.level]) }

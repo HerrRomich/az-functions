@@ -8,7 +8,7 @@ import {
 } from 'shared';
 
 export const REGISTER_TRIGGER_HANDLER_FACTORY = serviceIdentifier<RegisterTriggerHandlerFactory>(
-  'Register Trigger Handler Factory',
+  'AzFunctions.RegisterTriggerHandlerFactory',
 );
 
 export type RegisterTriggerHandlerFactory = (triggerHandlerClass: TriggerHandlerClass) => void;

@@ -274,9 +274,7 @@ export type LoggerSanitizerOptions = Partial<Record<LogLevel, SanitizerOptions>>
  * LOGGER_SANITIZER_OPTIONS is a service identifier for the LoggerSanitizerOptions.
  * It can be used to override the default sanitizer options for different log levels in the IoC container.
  */
-export const LOGGER_SANITIZER_OPTIONS = serviceIdentifier<LoggerSanitizerOptions>(
-  'AzFunctions.Logger.LoggerSanitizerOptions',
-);
+export const LOGGER_SANITIZER_OPTIONS = serviceIdentifier<LoggerSanitizerOptions>('AzFunctions.LoggerSanitizerOptions');
 
 export const DEFAULT_SANITIZER_OPTIONS: LoggerSanitizerOptions = {
   error: {

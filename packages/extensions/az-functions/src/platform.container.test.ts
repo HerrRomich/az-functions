@@ -47,7 +47,7 @@ describe('providePlatformContainer', () => {
     expect(Container).toHaveBeenCalledWith({ defaultScope: 'Singleton' });
   });
 
-  it('should bind PLATFORM_CONTEXT_MANAGER to BasePlatformContextManager', () => {
+  it('should bind PLATFORM_CONTEXT_MANAGER to AsyncLocalStoragePlatformContextManager', () => {
     providePlatformContainer(undefined);
 
     expect(mockContainer.bind).toHaveBeenCalledWith(PLATFORM_CONTEXT_MANAGER);
@@ -83,7 +83,7 @@ describe('providePlatformContainer', () => {
     expect(mockFluentSyntax.toSelf).toHaveBeenCalled();
   });
 
-  it('should bind PLATFORM_CONTEXT_PROVIDER to PlatformExecutionContextProvider', () => {
+  it('should bind PLATFORM_CONTEXT_PROVIDER to DefaultPlatformContextProvider', () => {
     providePlatformContainer(undefined);
 
     expect(mockContainer.bind).toHaveBeenCalledWith(PLATFORM_CONTEXT_PROVIDER);

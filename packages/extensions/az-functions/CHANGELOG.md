@@ -7,39 +7,47 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- Flush buffered OpenTelemetry logs on host shutdown and after uncaught exceptions or unhandled promise rejections.
+
+### Fixed
+
+- Handle circular references and byte arrays correctly during log sanitization.
+
 ## [1.2.0] - 2026-12-21
 
 ### Added
 
-- Both ESM and CommonJS builds are now shipped (bundling migrated from webpack to rollup).
+- Ship both ESM and CommonJS builds, bundled with Rollup instead of webpack.
 
 ### Fixed
 
-- HTTP handlers now use the platform invocation context.
+- Use the platform invocation context in HTTP handlers.
 
 ## [1.1.5] - 2026-09-28
 
 ### Fixed
 
-- Optional query parameters are coerced to their declared type.
+- Coerce optional query parameters to their declared types.
 
 ## [1.1.4] - 2026-09-13
 
 ### Fixed
 
-- OpenAPI server URL no longer has its scheme separator (`://`) mangled.
+- Preserve the `://` scheme separator in OpenAPI server URLs.
 
 ## [1.1.3] - 2026-09-13
 
 ### Changed
 
-- Packaging only: refined published files (`.npmignore`).
+- Refined the published file list via `.npmignore`.
 
 ## [1.1.2] - 2026-09-13
 
 ### Changed
 
-- Packaging only: refined published files (`.npmignore`).
+- Refined the published file list via `.npmignore`.
 
 ## [1.1.1] - 2026-09-12
 
@@ -51,21 +59,21 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
-- Log sanitization options.
+- Add options to configure log sanitization.
 
 ### Fixed
 
-- HTTP paths now always have a leading slash.
+- Ensure HTTP paths begin with `/`.
 
 ### Security
 
-- Resolved dependency vulnerabilities and cleaned up dependencies.
+- Resolve dependency vulnerabilities and clean up dependencies.
 
 ## [1.0.1] - 2026-08-30
 
 ### Changed
 
-- Release workflow fixes; no functional changes recorded.
+- Fix release workflow issues; no functional changes recorded.
 
 ## [1.0.0] - 2026-08-29
 

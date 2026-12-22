@@ -69,3 +69,43 @@ jobs:
 
       - name: Publish to npm
         run: pnpm --filter "${{inputs.package}}" publish --access public --no-git-checks --provenance
+
+  release:
+    name: Tag and create GitHub release
+    needs: publish
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Resolve tag and changelog notes
+        id: release
+        env:
+          PACKAGE: ${{ inputs.package }}
+        run: |
+          scope="${PACKAGE#*/}"
+          dir="packages/extensions/${scope}"
+          version="$(node -p "require('./${dir}/package.json').version")"
+          awk -v v="$version" '
+            $0 ~ "^## \\[" v "\\]" { found = 1; next }
+            found && /^## \[/ { exit }
+            found { print }
+          ' "${dir}/CHANGELOG.md" > release-notes.md
+          if ! grep -q '[^[:space:]]' release-notes.md; then
+            echo "No changelog entry for ${scope} ${version} in ${dir}/CHANGELOG.md" >&2
+            exit 1
+          fi
+          echo "tag=${scope}@${version}" >> "$GITHUB_OUTPUT"
+
+      - name: Create tag and GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.release.outputs.tag }}
+        run: |
+          gh release create "$TAG" \
+            --target "$GITHUB_SHA" \
+            --title "$TAG" \
+            --notes-file release-notes.md

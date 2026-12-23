@@ -8,11 +8,13 @@
     "types": ["node", "reflect-metadata"],
     "paths": {
       "shared": ["./src/shared"],
-      "http-controller": ["./src/http-controller"],
+      "shared/*": ["./src/shared/*"],
+      "http-controller": ["./src/handlers/http-controller"],
+      "event-hub-handler": ["./src/handlers/event-hub-handler"],
+      "service-bus-handler": ["./src/handlers/service-bus-handler"],
       "context": ["./src/context"],
       "security": ["./src/security"],
       "logger": ["./src/logger"],
-      "event-hub-handler": ["./src/event-hub-handler"],
       "platform": ["./src/platform"],
       "test-utilities": ["./src/test-utilities"]
     }

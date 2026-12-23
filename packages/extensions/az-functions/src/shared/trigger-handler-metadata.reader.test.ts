@@ -23,4 +23,51 @@ describe('Trigger handler metadata reader', () => {
     const result = metadataReader.getHandlerClassMetadata(TestTriggerHandler);
     expect(result).toEqual(metadata);
   });
+
+  describe('getTypedHandlerClassMetadata', () => {
+    class TestTriggerHandler {}
+
+    it('should return metadata when its type is one of the expected types', () => {
+      Reflect.defineMetadata(FUNCTION_HANDLER_METADATA, { type: 'b' }, TestTriggerHandler);
+
+      expect(metadataReader.getTypedHandlerClassMetadata(TestTriggerHandler, ['a', 'b'])).toEqual({ type: 'b' });
+    });
+
+    it('should throw an error when the type is not expected', () => {
+      Reflect.defineMetadata(FUNCTION_HANDLER_METADATA, { type: 'c' }, TestTriggerHandler);
+
+      expect(() => metadataReader.getTypedHandlerClassMetadata(TestTriggerHandler, ['a', 'b'])).toThrowWithMessage(
+        TriggerHandlerMetadataError,
+        `Invalid type for handler class ${TestTriggerHandler.name}. Expected 'a' or 'b', but got 'c'`,
+      );
+    });
+  });
+
+  describe('getTypedTriggerMetadata', () => {
+    class TestTriggerHandler {
+      trigger() {}
+    }
+
+    it('should return operation metadata when its type is expected', () => {
+      Reflect.defineMetadata(FUNCTION_HANDLER_METADATA, { type: 'a' }, TestTriggerHandler.prototype, 'trigger');
+
+      expect(metadataReader.getTypedTriggerMetadata(TestTriggerHandler, 'trigger', 'a')).toEqual({ type: 'a' });
+    });
+
+    it('should throw an error when the operation has no metadata', () => {
+      expect(() => metadataReader.getTypedTriggerMetadata(TestTriggerHandler, 'other', 'a')).toThrowWithMessage(
+        TriggerHandlerMetadataError,
+        `No metadata found for operation other in handler class ${TestTriggerHandler.name}.`,
+      );
+    });
+
+    it('should throw an error when the operation type is not expected', () => {
+      Reflect.defineMetadata(FUNCTION_HANDLER_METADATA, { type: 'b' }, TestTriggerHandler.prototype, 'trigger');
+
+      expect(() => metadataReader.getTypedTriggerMetadata(TestTriggerHandler, 'trigger', 'a')).toThrowWithMessage(
+        TriggerHandlerMetadataError,
+        `Invalid type for operation trigger in handler class ${TestTriggerHandler.name}. Expected 'a', but got 'b'.`,
+      );
+    });
+  });
 });

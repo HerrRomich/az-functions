@@ -10,6 +10,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ### Added
 
 - Flush buffered OpenTelemetry logs on host shutdown and after uncaught exceptions or unhandled promise rejections.
+- Service Bus handler support.
 
 ### Fixed
 

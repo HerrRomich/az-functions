@@ -5,8 +5,10 @@ applyTo: "infra/**"
 # `infra/` — Terraform infrastructure
 
 Provisions the Azure resources backing the examples: Functions/console app hosting, PostgreSQL database,
-Event Hub, Redis cache, storage, and shared "persistence" resources, split into subfolders
-(`cache/`, `console_app/`, `database/`, `eventhub/`, `persistence/`, `storage/`) each with their own
-`main.tf`/`variables.tf`. Root `main.tf` wires modules together; `infra.tfvars` holds environment values.
-Deploy via `pnpm run infra:deploy` (root script) — avoid editing `terraform.tfstate*` by hand.
+Event Hub, Redis cache, storage, and shared "persistence" resources. The active Terraform configuration is a
+flat root module: `main.tf` contains providers and shared resources,
+with root-level component files for the database, persistence, cache, Event Hub, and console app. The
+uninstantiated `storage/` directory is retained as dormant configuration and must not be activated implicitly.
+`infra.tfvars` holds environment values. Deploy via `pnpm run infra:deploy` (root script) — avoid editing
+`terraform.tfstate*` by hand.
 

@@ -1,9 +1,9 @@
-/infra.env
-/infra.tfplan
-/.terraform
-/infra.tfvars
+/fleet-sight.tfvars
 /certs/
-/.terraform.lock.hcl
-/terraform.tfstate
-/terraform.tfstate.backup
-/.terraform.tfstate.lock.info
+/**/infra.env
+/**/infra.tfplan
+/**/.terraform
+/**/.terraform.lock.hcl
+/**/terraform.tfstate
+/**/terraform.tfstate.backup
+/**/.terraform.tfstate.lock.info

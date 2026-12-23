@@ -1,20 +1,23 @@
-terraform {
-  required_providers {
-    azurerm = {
-      source = "hashicorp/azurerm"
-    }
-  }
+provider "postgresql" {
+  host            = azurerm_postgresql_flexible_server.pg.fqdn
+  port            = 5432
+  database        = azurerm_postgresql_flexible_server_database.fleet_sight.name
+  username        = azurerm_postgresql_flexible_server.pg.administrator_login
+  password        = azurerm_postgresql_flexible_server.pg.administrator_password
+  superuser       = false
+  sslmode         = "require"
+  connect_timeout = 15
 }
 
 locals {
-  tags = merge(var.common_tags, {
+  database_tags = merge(var.common_tags, {
     "resource" = "database"
   })
 }
 
 resource "azurerm_postgresql_flexible_server" "pg" {
   name                          = "pg-flex-server-fleet-sight-${var.resources_suffix}"
-  resource_group_name           = var.resource_group
+  resource_group_name           = azurerm_resource_group.fleet_sight.name
   location                      = var.location
   version                       = "18"
   administrator_login           = "pgadminuser"
@@ -28,7 +31,7 @@ resource "azurerm_postgresql_flexible_server" "pg" {
   backup_retention_days        = 7
   geo_redundant_backup_enabled = false
 
-  tags = local.tags
+  tags = local.database_tags
 }
 
 resource "azurerm_postgresql_flexible_server_configuration" "pg_config" {
@@ -45,7 +48,7 @@ resource "azurerm_postgresql_flexible_server_database" "fleet_sight" {
 }
 
 resource "azurerm_postgresql_flexible_server_firewall_rule" "local_ips" {
-  for_each = var.firewall_ip_addresses
+  for_each = local.dev_ip_addresses
 
   name = "${each.key}-access"
 
@@ -56,28 +59,28 @@ resource "azurerm_postgresql_flexible_server_firewall_rule" "local_ips" {
 
 resource "azurerm_private_dns_zone" "postgresql_dns_zone" {
   name                = "privatelink.postgres.database.azure.com"
-  resource_group_name = var.resource_group
-  tags                = local.tags
+  resource_group_name = azurerm_resource_group.fleet_sight.name
+  tags                = local.database_tags
 }
 
 resource "azurerm_private_dns_zone_virtual_network_link" "postgresql_dns_link" {
   name                = "postgresql-dns-link"
   private_dns_zone_id = azurerm_private_dns_zone.postgresql_dns_zone.id
-  virtual_network_id  = var.vnet.id
+  virtual_network_id  = azurerm_virtual_network.vnet.id
 
-  tags = local.tags
+  tags = local.database_tags
 }
 
 resource "azurerm_subnet" "postgresql_subnet" {
   name                 = "private-endpoints"
-  resource_group_name  = var.resource_group
-  virtual_network_name = var.vnet.name
+  resource_group_name  = azurerm_resource_group.fleet_sight.name
+  virtual_network_name = azurerm_virtual_network.vnet.name
   address_prefixes     = ["10.10.2.0/24"]
 }
 
 resource "azurerm_private_endpoint" "postgresql_private_endpoint" {
   name                = "postgresql-private-endpoint"
-  resource_group_name = var.resource_group
+  resource_group_name = azurerm_resource_group.fleet_sight.name
   location            = var.location
   subnet_id           = azurerm_subnet.postgresql_subnet.id
 
@@ -94,5 +97,5 @@ resource "azurerm_private_endpoint" "postgresql_private_endpoint" {
     ]
   }
 
-  tags = local.tags
+  tags = local.database_tags
 }

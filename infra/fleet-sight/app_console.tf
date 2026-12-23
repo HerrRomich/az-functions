@@ -6,12 +6,14 @@ locals {
   frontend_tags = merge(var.common_tags, {
     "resource" = "console-frontend"
   })
+
+  console_backend_artifact_path = "../node_modules/example-backend/dist/console-backend.zip"
 }
 
 resource "azurerm_signalr_service" "console_app" {
   name                = "signalr-fleet-sight-${var.resources_suffix}"
   location            = var.location
-  resource_group_name = var.resource_group
+  resource_group_name = azurerm_resource_group.fleet_sight.name
 
   sku {
     name     = "Free_F1"
@@ -23,7 +25,7 @@ resource "azurerm_signalr_service" "console_app" {
 
 resource "azurerm_storage_account" "console_backend_storage" {
   name                = "rsmfsexpcbeuwsa"
-  resource_group_name = var.resource_group
+  resource_group_name = azurerm_resource_group.fleet_sight.name
   location            = var.location
 
   account_tier             = "Standard"
@@ -42,8 +44,8 @@ resource "azurerm_storage_blob" "console_backend_code" {
   name                 = "console-backend.zip"
   storage_container_id = azurerm_storage_container.code.id
   type                 = "Block"
-  source               = "../packages/examples/backend/dist/console-backend.zip"
-  content_md5          = filemd5("../packages/examples/backend/dist/console-backend.zip")
+  source               = local.console_backend_artifact_path
+  content_md5          = filemd5(local.console_backend_artifact_path)
   content_type         = "application/zip"
 }
 
@@ -79,7 +81,7 @@ data "azurerm_storage_account_sas" "console_backend_code_sas" {
 
 resource "azurerm_service_plan" "console_backend_plan" {
   name                = "fleet-sight-console-backend-plan-${var.resources_suffix}"
-  resource_group_name = var.resource_group
+  resource_group_name = azurerm_resource_group.fleet_sight.name
   location            = var.location
   os_type             = "Windows"
   sku_name            = "B1"
@@ -89,8 +91,8 @@ resource "azurerm_service_plan" "console_backend_plan" {
 
 resource "azurerm_subnet" "subnet_console_backend" {
   name                 = "subnet-fleet-sight-${var.resources_suffix}"
-  resource_group_name  = var.resource_group
-  virtual_network_name = var.vnet_name
+  resource_group_name  = azurerm_resource_group.fleet_sight.name
+  virtual_network_name = azurerm_virtual_network.vnet.name
   address_prefixes     = ["10.10.1.0/24"]
   delegation {
     name = "flex-delegation"
@@ -105,7 +107,7 @@ resource "azurerm_subnet" "subnet_console_backend" {
 
 resource "azurerm_windows_function_app" "console_backend" {
   name                = "fleet-sight-console-backend-app-${var.resources_suffix}"
-  resource_group_name = var.resource_group
+  resource_group_name = azurerm_resource_group.fleet_sight.name
   location            = var.location
 
   service_plan_id            = azurerm_service_plan.console_backend_plan.id
@@ -116,13 +118,13 @@ resource "azurerm_windows_function_app" "console_backend" {
     "FUNCTIONS_WORKER_RUNTIME"                    = "node"
     "WEBSITE_RUN_FROM_PACKAGE"                    = "${azurerm_storage_blob.console_backend_code.url}${data.azurerm_storage_account_sas.console_backend_code_sas.sas}"
     "AzureWebJobsFeatureFlags"                    = "EnableWorkerIndexing"
-    "PersistenceConnectionString"                 = var.persistence.connection_string
+    "PersistenceConnectionString"                 = local.pg_connection_string
     "PersistenceSecureConnection"                 = "false"
-    "PersistenceSchema"                           = var.persistence.schema_name
-    "EventHubConnection__fullyQualifiedNamespace" = var.eventhub.namespace_fqdn
+    "PersistenceSchema"                           = postgresql_schema.fleet_sight_schema.name
+    "EventHubConnection__fullyQualifiedNamespace" = "${azurerm_eventhub_namespace.fleet-sight.name}.servicebus.windows.net"
     "TenantId"                                    = var.tenant_id
     "ApiClientId"                                 = var.api_client_id
-    "HASH"                                        = filemd5("../packages/examples/backend/dist/console-backend.zip")
+    "HASH"                                        = filemd5(local.console_backend_artifact_path)
   }
 
   daily_memory_time_quota     = 0
@@ -135,8 +137,8 @@ resource "azurerm_windows_function_app" "console_backend" {
     ftps_state        = "FtpsOnly"
     always_on         = true
 
-    application_insights_connection_string = var.insights.connection_string
-    application_insights_key               = var.insights.instrumentation_key
+    application_insights_connection_string = azurerm_application_insights.insights.connection_string
+    application_insights_key               = azurerm_application_insights.insights.instrumentation_key
 
     application_stack {
       node_version = "~22"
@@ -157,14 +159,14 @@ resource "azurerm_windows_function_app" "console_backend" {
   }
 }
 
-resource "azurerm_role_assignment" "eventhub_receiver" {
-  scope                = var.eventhub.id
+resource "azurerm_role_assignment" "console_backend_eventhub_receiver" {
+  scope                = azurerm_eventhub_namespace.fleet-sight.id
   role_definition_name = "Azure Event Hubs Data Receiver"
   principal_id         = azurerm_windows_function_app.console_backend.identity[0].principal_id
 }
 
-resource "azurerm_role_assignment" "eventhub_sender" {
-  scope                = var.eventhub.id
+resource "azurerm_role_assignment" "console_backend_eventhub_sender" {
+  scope                = azurerm_eventhub_namespace.fleet-sight.id
   role_definition_name = "Azure Event Hubs Data Sender"
   principal_id         = azurerm_windows_function_app.console_backend.identity[0].principal_id
 }
@@ -172,7 +174,7 @@ resource "azurerm_role_assignment" "eventhub_sender" {
 resource "azurerm_static_web_app" "console_frontend" {
   name                = "swa-fleet-sight-console-frontend-${var.resources_suffix}"
   location            = var.location
-  resource_group_name = var.resource_group
+  resource_group_name = azurerm_resource_group.fleet_sight.name
   sku_tier            = "Standard"
   sku_size            = "Standard"
 

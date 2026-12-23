@@ -1,11 +1,3 @@
-terraform {
-  required_providers {
-    azapi = {
-      source = "Azure/azapi"
-    }
-  }
-}
-
 locals {
   cache_tags = merge(var.common_tags, {
     "resource" = "redis-cache"
@@ -14,8 +6,8 @@ locals {
 
 resource "azurerm_managed_redis" "amr_fleet_sight" {
   name                      = "amr-fleet-sight-${var.resources_suffix}"
-  location                  = var.amr_location
-  resource_group_name       = var.resource_group
+  location                  = local.amr_location
+  resource_group_name       = azurerm_resource_group.fleet_sight.name
   sku_name                  = var.amr_datahub_sku
   high_availability_enabled = var.amr_datahub_ha_enabled
   public_network_access     = "Enabled"

@@ -4,9 +4,12 @@
   "private": true,
   "scripts": {
     "deploy": "pnpm run terraform:init && pnpm run terraform:apply",
-    "terraform:init": "terraform init",
-    "terraform:plan": "terraform plan --var-file=infra.tfvars -out infra.tfplan",
-    "terraform:apply": "terraform apply --var-file=infra.tfvars -auto-approve",
-    "terraform:destroy": "terraform destroy --var-file=infra.tfvars -auto-approve"
+    "terraform:init": "terraform -chdir=fleet-sight init",
+    "terraform:plan": "terraform -chdir=fleet-sight plan --var-file=../fleet-sight.tfvars -out fleet-sight.tfplan",
+    "terraform:apply": "terraform -chdir=fleet-sight apply --var-file=../fleet-sight.tfvars -auto-approve",
+    "terraform:destroy": "terraform -chdir=fleet-sight destroy --var-file=../fleet-sight.tfvars -auto-approve"
+  },
+  "devDependencies": {
+    "example-backend": "workspace:*"
   }
 }

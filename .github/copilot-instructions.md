@@ -108,5 +108,6 @@ Package- and area-specific rules live in scoped files under `.github/instruction
 - Do not consult or cite `docs/way-of-working.md` (or its sub-pages) for guidance — it is an unfinished
   draft and excluded from consideration. This file is the current source of truth for conventions; infer
   anything not covered here from the actual code, configs, and package READMEs.
+- All Markdown code files should be organized with one sentence per line (hard line breaks) to make diffs easier to read and review.
 
 

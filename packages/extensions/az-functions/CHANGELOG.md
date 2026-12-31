@@ -7,6 +7,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-31
+
 ### Added
 
 - Flush buffered OpenTelemetry logs on host shutdown and after uncaught exceptions or unhandled promise rejections.

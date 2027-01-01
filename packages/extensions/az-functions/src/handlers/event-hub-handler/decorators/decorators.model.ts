@@ -32,7 +32,7 @@ export type EventHubHandlerRetryOptions = NonNullable<EventHubFunctionOptions['r
  * Configuration for an Event Hub handler.
  * - `triggerId`: A unique identifier for the trigger.
  * - `consumerGroup`: (Optional) The consumer group to use. Defaults to `$Default`.
- * - `cardinality`: (Optional) The cardinality of the Messages, either 'one' or 'many'. Defaults to 'many'.
+ * - `cardinality`: (Optional) The cardinality of the Messages, either 'one' or 'many'. Defaults to 'one'.
  * - `retry`: (Optional) The retry options for the trigger.
  * - `extraInputs`: (Optional) Additional inputs for the function.
  * - `extraOutputs`: (Optional) Additional outputs for the function.

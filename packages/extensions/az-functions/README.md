@@ -1,11 +1,53 @@
 # @herrromich/az-functions
 
-**az-functions** extension for Azure Functions in Node.js
+**az-functions** is an open-source extension for Node.js Azure Functions that adds a decorator-based, IoC-driven, code-first programming model on top of the official `@azure/functions` v4 model.
+It lets you declare HTTP controllers, Event Hub and Service Bus handlers as plain classes with dependency injection (InversifyJS), validate input with Zod, and generate OpenAPI documentation straight from your code.
+It also provides structured logging (Winston) with optional OpenTelemetry / Application Insights export, and startup services for application initialization.
 
 [![npm version](https://shields.io/npm/v/@herrromich%2Faz-functions.svg)](https://badge.fury.io/js/%40herrromich%2Faz-functions)
 [![npm downloads](https://shields.io/npm/dw/@herrromich%2Faz-functions)](https://www.npmjs.com/package/@herrromich/az-functions)
 [![License: MIT](https://shields.io/npm/l/@herrromich%2Faz-functions)](https://opensource.org/licenses/MIT)
 [![node](https://img.shields.io/node/v/@herrromich/az-functions)](https://www.npmjs.com/package/@herrromich/az-functions)
+
+## Contents
+
+- [Overview](#overview)
+- [Installation](#installation)
+- [Quick Start](#quick-start)
+  - [Step 1. Initialize `reflect-metadata` and optionally Zod for OpenAPI](#step-1-initialize-reflect-metadata-and-optionally-zod-for-openapi)
+  - [Step 2. Define trigger handler classes](#step-2-define-trigger-handler-classes)
+  - [Step 3. Start the platform](#step-3-start-the-platform)
+- [HTTP Controller](#http-controller)
+  - [Define a REST Application (optional)](#define-a-rest-application-optional)
+  - [Define an HTTP Controller](#define-an-http-controller)
+  - [HTTP Decorators Reference](#http-decorators-reference)
+  - [HTTP Error Classes](#http-error-classes)
+  - [Security](#security)
+  - [`HttpDirectResponseBuilder`](#httpdirectresponsebuilder)
+  - [OpenAPI Generation](#openapi-generation)
+- [Event Hub Handler](#event-hub-handler)
+  - [Define an Event Hub Handler](#define-an-event-hub-handler)
+  - [Event Hub Decorators Reference](#event-hub-decorators-reference)
+  - [`EventHubMessageWrapper`](#eventhubmessagewrapperpayload-properties-system_properties-message_data)
+- [Service Bus Handler](#service-bus-handler)
+  - [Define a Service Bus Handler](#define-a-service-bus-handler)
+  - [Service Bus Decorators Reference](#service-bus-decorators-reference)
+  - [`ServiceBusMessageWrapper`](#servicebusmessagewrapperpayload-properties-system_properties-message_data)
+- [Startup Service](#startup-service)
+- [Logging](#logging)
+  - [Basic Usage](#basic-usage)
+  - [Log Levels](#log-levels)
+  - [Logger Interface](#logger-interface)
+  - [Default Log Level](#default-log-level)
+  - [Per-Logger Log Level Configuration](#per-logger-log-level-configuration)
+  - [Hierarchical Log Levels with `TrieSearchService`](#hierarchical-log-levels-with-triesearchservice)
+  - [Automatic Logger Name Resolution](#automatic-logger-name-resolution)
+  - [Context Logger Metadata](#context-logger-metadata)
+  - [`SYSTEM_LOGGER_NAME_PREFIX`](#system_logger_name_prefix)
+  - [Log Sanitization](#log-sanitization)
+  - [OpenTelemetry / Application Insights](#opentelemetry--application-insights)
+- [Registering Unsupported Azure Functions Triggers](#registering-unsupported-azure-functions-triggers)
+- [License](#license)
 
 ## Overview
 
@@ -503,6 +545,37 @@ return HttpDirectResponseBuilder.builder<OrderDto>()
   .build();
 ```
 
+Available builder methods: `status(code)`, `header(name, value)`, `addCookie(cookie)`, `jsonBody(body)` and `build()`.
+
+Use it inside an HTTP trigger method (an operation of an `@HttpController`) and return the result of `build()`.
+The declared `directResponse` in the decorator should match what the builder produces, so the OpenAPI document stays accurate:
+
+```ts
+@Post({
+  description: 'Create a new order',
+  directResponse: {
+    status: 201,
+    description: 'Order created successfully',
+    jsonContent: { schema: OrderDtoSchema },
+  },
+})
+async createOrder(
+  @Body({ description: 'Order creation request', schema: OrderCreateRequestSchema })
+  request: OrderCreateRequest,
+): Promise<HttpResponseInit> {
+  const order = await this.ordersRepository.create(request);
+
+  return HttpDirectResponseBuilder.builder<OrderDto>()
+    .status(201)
+    .header('Location', `/orders/${order.id}`)
+    .addCookie({ name: 'last-order', value: order.id, httpOnly: true })
+    .jsonBody(order)
+    .build();
+}
+```
+
+The returned `HttpResponseInit` is sent as-is, so the status, headers, cookies and body are exactly what you set on the builder.
+
 ### OpenAPI Generation
 
 Once the application is built, you can generate the OpenAPI specification in a special mode:
@@ -608,7 +681,7 @@ export class TruckTelemetryHandler {
 |----------------|---------------------|------------|--------------------------------------------------|
 | `triggerId`    | `string?`           | —          | Unique identifier for the trigger.               |
 | `consumerGroup`| `string?`           | `$Default` | Consumer group to use.                           |
-| `cardinality`  | `'one' \| 'many'?`  | `'many'`   | Whether to receive a single message or a batch.  |
+| `cardinality`  | `'one' \| 'many'?`  | `'one'`    | Whether to receive a single message or a batch.  |
 | `extraInputs`  | `FunctionInput[]?`  | —          | Additional Azure Functions inputs.               |
 | `extraOutputs` | `FunctionOutput[]?` | —          | Additional Azure Functions outputs.              |
 
